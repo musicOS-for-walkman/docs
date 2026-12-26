@@ -24,6 +24,7 @@ const ASSET_NAME = 'musicos-wasm-demo.tar.gz'
 const PUBLIC_URL =
   process.env.WASM_DEMO_URL ||
   `https://github.com/${REPO}/releases/download/${TAG}/${ASSET_NAME}`
+const DEFAULT_MEDIA_BASE = 'https://media.musicos.ntzyz.io/'
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 
 const REQUIRED_FILES = [
@@ -144,9 +145,13 @@ export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
   if (stamped === html) {
     throw new Error('failed to stamp index.js script tag in index.html')
   }
-  const mediaBase = (process.env.DEMO_MEDIA_BASE_URL || '').trim()
+  const mediaBase = (process.env.DEMO_MEDIA_BASE_URL ?? DEFAULT_MEDIA_BASE).trim()
   if (mediaBase) {
-    stamped = stamped.replace('__MUSICOS_MEDIA_BASE__', mediaBase)
+    const withMedia = stamped.replace('__MUSICOS_MEDIA_BASE__', mediaBase)
+    if (withMedia === stamped) {
+      throw new Error('failed to stamp __MUSICOS_MEDIA_BASE__ in index.html')
+    }
+    stamped = withMedia
     console.log(`[fetch-demo] Configured remote media base: ${mediaBase}`)
   }
   writeFileSync(htmlPath, stamped, 'utf8')
