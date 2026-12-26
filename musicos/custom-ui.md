@@ -8,7 +8,7 @@ Because `musicosd` owns playback, library indexing, hardware EQ, power policy, a
 |---|---|---|
 | **C / C++ with SDK + Platform** | `libmusicos_frontend.a` + `libmusicos_wire.a` (MIT) + `libmusicos_platform.a` (GPLv3+) | Native 60 fps Walkman frontends (e.g., `musicos-ui-classic`, `musicos-ui-ref`); runs on device, desktop SDL3, and WASM with one codebase |
 | **C / C++ with SDK only** | `libmusicos_frontend.a` + `libmusicos_wire.a` (MIT) | Headless CLIs (`musicos-ctl`), or bringing your own graphics/input stack (custom EGL, Cairo, Skia, etc.) |
-| **Any language over IPC** | None (Unix socket + JSON) | Rust, Go, Python, or external tools talking directly to `/run/musicos/core.sock` using [Control Plane Protocol v2](architecture-ipc.md#3-control-plane-protocol-v2) |
+| **Any language over IPC** | None (Unix socket + JSON) | Rust, Go, Python, or external tools talking directly to `/run/musicos/core.sock` using [Control Plane Protocol v2](architecture-ipc.md#_3-control-plane-protocol-v2) |
 
 If you want to distribute a closed-source or non-GPL frontend, link only the MIT `libmusicos_frontend.a` + `libmusicos_wire.a` (or speak the MIT-licensed IPC protocol directly) and provide your own display/input layer rather than linking `libmusicos_platform.a`.
 

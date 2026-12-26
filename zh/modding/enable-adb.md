@@ -34,7 +34,7 @@ Sony 系统分区里自带两个切换脚本：
 | 设备当前状态 | 获取 ADB 的方式 |
 |---|---|
 | 已刷第三方 CFW（如 Walkman One）或 `userdebug` 固件 | 通常已默认开启 Root ADB，插线执行 `adb devices` 即可确认 |
-| 纯净原厂固件（如 WM1A 3.02 / ZX300A 2.02） | 社区工具（如基于 `scsitool` / UPG 的 ADB 开启包或 LLUSBDAC 安装器）均通过写入上述同一属性 `persist.sys.sony.icx.adb=1` 开启；或先走 [Preloader 模式](../backup-recovery/recovery.md#2-preloader-模式主力救砖通道)直接备份分区，不必强求原厂 ADB |
+| 纯净原厂固件（如 WM1A 3.02 / ZX300A 2.02） | 社区工具（如基于 `scsitool` / UPG 的 ADB 开启包或 LLUSBDAC 安装器）均通过写入上述同一属性 `persist.sys.sony.icx.adb=1` 开启；或先走 [Preloader 模式](../backup-recovery/recovery.md#_2-preloader-模式-主力救砖通道)直接备份分区，不必强求原厂 ADB |
 
 ## 验证连接
 

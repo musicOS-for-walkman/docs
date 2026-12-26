@@ -56,7 +56,7 @@ STOCK_BOOT=/path/to/wm1a-p8-stock.img BASE_ROOT=/path/to/wm1a-rd-stock \
 
 ## 刷入与回滚
 
-仅覆盖 `p8`（偏移 `0x2180000`，长度 `0x1000000`），通过 [Preloader 模式](../backup-recovery/recovery.md#2-preloader-模式主力救砖通道)刷写：
+仅覆盖 `p8`（偏移 `0x2180000`，长度 `0x1000000`），通过 [Preloader 模式](../backup-recovery/recovery.md#_2-preloader-模式-主力救砖通道)刷写：
 
 ```bash
 # 刷入新引导（WM1A 替换为对应的 wm1a 镜像路径）

@@ -1,0 +1,30 @@
+/* Keep 480x800 portrait device screenshots crisp and well-proportioned */
+.vp-doc .shot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+  align-items: flex-start;
+}
+
+.vp-doc .shot-row figure {
+  margin: 0;
+  flex: 0 1 260px;
+}
+
+.vp-doc .shot-row img,
+.vp-doc img.device-shot {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .shot-row figcaption {
+  margin-top: 6px;
+  font-size: 0.85em;
+  color: var(--vp-c-text-2);
+  line-height: 1.4;
+}

@@ -56,7 +56,7 @@ Output: `initramfs/out/wm1a/boot-initramfs-wm1a-16m.img`.
 
 ## Flashing & Rollback
 
-Write only `p8` (`0x2180000`, length `0x1000000`) via [Preloader mode](../backup-recovery/recovery.md#2-preloader-mode-primary-unbrick-path):
+Write only `p8` (`0x2180000`, length `0x1000000`) via [Preloader mode](../backup-recovery/recovery.md#_2-preloader-mode-primary-unbrick-path):
 
 ```bash
 # Flash musicOS p8 (substitute the wm1a output path for WM1A)

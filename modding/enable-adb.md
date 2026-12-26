@@ -28,7 +28,7 @@ This property is persisted in `/data/property/persist.sys.sony.icx.adb`. It is *
 | Starting State | How to Get Root ADB |
 |---|---|
 | Custom firmware (e.g., Walkman One) or `userdebug` build | Usually already enabled; plug in and check `adb devices` |
-| Clean stock firmware (e.g., WM1A 3.02 / ZX300A 2.02) | Community ADB enabler packages (via `scsitool` / UPG or LLUSBDAC installer) set the exact same `persist.sys.sony.icx.adb=1` property; alternatively, dump partitions directly via [Preloader mode](../backup-recovery/recovery.md#2-preloader-mode-primary-unbrick-path) without enabling stock ADB |
+| Clean stock firmware (e.g., WM1A 3.02 / ZX300A 2.02) | Community ADB enabler packages (via `scsitool` / UPG or LLUSBDAC installer) set the exact same `persist.sys.sony.icx.adb=1` property; alternatively, dump partitions directly via [Preloader mode](../backup-recovery/recovery.md#_2-preloader-mode-primary-unbrick-path) without enabling stock ADB |
 
 ## Verify Access
 

@@ -11,6 +11,20 @@ const enSidebar = [
     ],
   },
   {
+    text: 'User Guide',
+    items: [
+      { text: 'First Installation', link: '/guide/first-installation' },
+      { text: 'Music Library & Playback', link: '/guide/music-library-playback' },
+      { text: 'Bluetooth Pairing', link: '/guide/bluetooth-pairing' },
+      { text: 'Wi-Fi & SSH', link: '/guide/wifi-ssh' },
+      { text: 'AirPlay', link: '/guide/airplay' },
+      { text: 'USB DAC & UMS', link: '/guide/usb-dac-ums' },
+      { text: 'Web UI & MCP', link: '/guide/web-ui-mcp' },
+      { text: 'Power & Battery', link: '/guide/power-battery' },
+      { text: 'Troubleshooting', link: '/guide/troubleshooting' },
+    ],
+  },
+  {
     text: 'Modding & Preparation',
     items: [
       { text: 'Host Setup & Tools', link: '/modding/host-setup' },
@@ -60,6 +74,20 @@ const zhSidebar = [
       { text: '项目简介与架构', link: '/zh/overview/' },
       { text: '设备与功能支持矩阵', link: '/zh/overview/device-support' },
       { text: '常见问题与许可边界', link: '/zh/overview/faq' },
+    ],
+  },
+  {
+    text: '使用指南（User Guide）',
+    items: [
+      { text: '首次安装指南', link: '/zh/guide/first-installation' },
+      { text: '曲库与播放', link: '/zh/guide/music-library-playback' },
+      { text: '蓝牙配对与收发', link: '/zh/guide/bluetooth-pairing' },
+      { text: 'Wi-Fi 与无线 SSH', link: '/zh/guide/wifi-ssh' },
+      { text: 'AirPlay 投送', link: '/zh/guide/airplay' },
+      { text: 'USB 声卡与大容量存储', link: '/zh/guide/usb-dac-ums' },
+      { text: 'Web 管理台与 MCP', link: '/zh/guide/web-ui-mcp' },
+      { text: '电源与电池', link: '/zh/guide/power-battery' },
+      { text: '常见问题排查', link: '/zh/guide/troubleshooting' },
     ],
   },
   {
@@ -141,6 +169,7 @@ export default withMermaid(defineConfig({
       lang: 'en-US',
       themeConfig: {
         nav: [
+          { text: 'User Guide', link: '/guide/first-installation' },
           { text: 'Support Matrix', link: '/overview/device-support' },
           { text: 'Backup & Recovery', link: '/backup-recovery/backup' },
           { text: 'musicOS', link: '/musicos/install' },
@@ -156,6 +185,7 @@ export default withMermaid(defineConfig({
       description: 'Sony MT8590 Walkman 硬件文档、备份救砖、bootui 与 musicOS 开源系统指南',
       themeConfig: {
         nav: [
+          { text: '使用指南', link: '/zh/guide/first-installation' },
           { text: '支持矩阵', link: '/zh/overview/device-support' },
           { text: '备份与救砖', link: '/zh/backup-recovery/backup' },
           { text: 'musicOS', link: '/zh/musicos/install' },

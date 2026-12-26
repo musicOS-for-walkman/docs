@@ -8,7 +8,7 @@
 |---|---|---|
 | **C / C++（SDK + 平台层）** | `libmusicos_frontend.a` + `libmusicos_wire.a`（MIT）+ `libmusicos_platform.a`（GPLv3+） | 原生 60 fps 播放器界面（如 `musicos-ui-classic`、`musicos-ui-ref`），一套代码同时跑真机、桌面 SDL3 与 WASM |
 | **C / C++（仅 SDK）** | `libmusicos_frontend.a` + `libmusicos_wire.a`（MIT） | 命令行工具（`musicos-ctl`），或自带渲染与输入引擎（自写 EGL、Cairo、Skia 等） |
-| **任意语言直连 IPC** | 零 C 依赖（Unix Socket + JSON） | 用 Rust、Go、Python 等直接按[控制面协议 v2](architecture-ipc.md#3-控制面协议v2)对接 `/run/musicos/core.sock` |
+| **任意语言直连 IPC** | 零 C 依赖（Unix Socket + JSON） | 用 Rust、Go、Python 等直接按[控制面协议 v2](architecture-ipc.md#_3-控制面协议-v2)对接 `/run/musicos/core.sock` |
 
 如果计划分发闭源或非 GPL 许可证的独立前端，只需链接 MIT 许可的 `libmusicos_frontend.a` + `libmusicos_wire.a`（或直接实现 MIT 协议），不要链接 `libmusicos_platform.a`，改用自有显示/输入实现即可。
 
