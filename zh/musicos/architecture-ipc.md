@@ -99,6 +99,22 @@ flowchart BT
 - **防过期点击（`session_generation`）**：若操作到达前队列或曲库已变更，守护进程直接返回 `STALE` 拒绝，不会误播错歌；曲目点播还会同时核验 `track_uid` + `path`。
 - **事件流与重同步**：事件推送携带按连接单调递增的 `seq`（`{"event":"...","seq":n,"session_generation":{...},"data":{...}}`），每 5 秒发 `state.heartbeat`。遇到 `seq` 缺口、12 秒失联或 `STALE` 时，客户端保持旧视图只读显示，后台拉取 `state.snapshot` 并在同代校验后原子发布。
 
+### RPC 命名空间总览
+
+| 命名空间 | 职责与代表方法 | 主要推送事件 |
+|---|---|---|
+| `session.*` / `state.*` / `system.*` | 握手（`session.hello`）、`state.snapshot`、`system.op_result`、`system.switch_frontend`、`system.shutdown` | `state.heartbeat`、`op.finished`、`toast` |
+| `playback.*` / `queue.*` | 播控/seek/模式、`queue.get`、整批队列替换（`queue.set` / `queue.set_shuffled`）、`queue.play_index` | `playback.state`、`playback.position`、`queue.changed` |
+| `library.*` / `artwork.*` | 分页曲库、歌单、`library.scan` / `rebuild`、`artwork.resolve` | `artwork.ready` |
+| `volume.*` / `loudness.*` / `route.*` / `audio.*` | 0..120 硬件音量、BS.1770 响度、输出路由与双源混音电平 | `volume.changed` |
+| `eq.*` | 硬件 5 段 PEQ 曲线、异步 `eq.apply` / `eq.restore`、按耳机档案管理 | `eq.changed` |
+| `bt.*` / `btsink.*` / `usbdac.*` | 蓝牙收发配对、编码与 LDAC 码率、USB DAC 开关与缓冲延迟 | `bt.changed` |
+| `wifi.*` / `airplay.*` / `web.*` | 2.4 GHz Wi-Fi 与 SSH、AirPlay 2 发射、`musicos-webd` 模式与设备端二次确认 | `wifi.changed`、`airplay.changed`、`web.changed`、`web.confirm` |
+| `power.*` / `frontend.ack` | 面板态、电量遥测、熄屏/亮屏与休眠唤醒 ACK | `power.battery`、`power.screen_off`、`power.screen_on`、`power.suspend_resume` |
+| `storage.*` / `display.*` / `region.*` / `settings.*` | SD/UMS 管理、GPU 场景开关、时区/NTP、schema 驱动设置 | — |
+
+> 全量方法、事件与错误码清单由代码仓的 `scripts/arch-check.py` 与 `rpc_*.c` 自动强制对账，详见 `musicOS` 代码仓中的 `docs/frontend-protocol.md`。
+
 ---
 
 ## 4. 数据面（音频 Tap 与封面缓存）

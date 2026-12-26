@@ -99,6 +99,22 @@ Every mutating (`W`) request must carry both an `op_id` and the client's current
 - **Stale-click guard (`session_generation`)**: if the queue or library changed before the command arrived, `musicosd` rejects the command with `STALE` instead of playing the wrong track. Track actions also verify `track_uid` + `path`.
 - **Event stream & resync**: server pushes carry a per-connection monotonic `seq` (`{"event":"...","seq":n,"session_generation":{...},"data":{...}}`) and 5-second `state.heartbeat` ticks. On a `seq` gap, heartbeat loss (12 s), or `STALE`, the client keeps rendering the last committed view read-only while atomically re-pulling `state.snapshot` and paginated lists.
 
+### RPC Namespace Overview
+
+| Namespace | Scope & Representative Methods | Key Push Events |
+|---|---|---|
+| `session.*` / `state.*` / `system.*` | Handshake (`session.hello`), `state.snapshot`, `system.op_result`, `system.switch_frontend`, `system.shutdown` | `state.heartbeat`, `op.finished`, `toast` |
+| `playback.*` / `queue.*` | Play/pause/seek/mode, `queue.get`, whole-queue `queue.set` / `queue.set_shuffled`, `queue.play_index` | `playback.state`, `playback.position`, `queue.changed` |
+| `library.*` / `artwork.*` | Paginated browsing, playlists, `library.scan` / `rebuild`, `artwork.resolve` | `artwork.ready` |
+| `volume.*` / `loudness.*` / `route.*` / `audio.*` | 0..120 hardware volume, BS.1770 loudness, output route & dual-source mix levels | `volume.changed` |
+| `eq.*` | 5-band hardware PEQ curve, async `eq.apply` / `eq.restore`, per-headphone profiles | `eq.changed` |
+| `bt.*` / `btsink.*` / `usbdac.*` | Bluetooth TX/RX pairing, codec & LDAC quality, USB DAC toggle & latency | `bt.changed` |
+| `wifi.*` / `airplay.*` / `web.*` | 2.4 GHz Wi-Fi & SSH, AirPlay 2 Sender, `musicos-webd` mode & device confirmation | `wifi.changed`, `airplay.changed`, `web.changed`, `web.confirm` |
+| `power.*` / `frontend.ack` | Panel state, battery telemetry, screen-off/on & suspend-resume ACKs | `power.battery`, `power.screen_off`, `power.screen_on`, `power.suspend_resume` |
+| `storage.*` / `display.*` / `region.*` / `settings.*` | SD/UMS control, GPU scene toggles, timezone/NTP, schema-driven settings | — |
+
+> For the exhaustive method, event, and error-code table (automatically checked against `rpc_*.c` by `scripts/arch-check.py`), refer to `docs/frontend-protocol.md` in the `musicOS` code repository.
+
 ---
 
 ## 4. Data Plane (Audio Tap & Artwork)
