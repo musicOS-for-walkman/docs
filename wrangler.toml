@@ -1,0 +1,10 @@
+# Cloudflare Pages configuration
+# Dashboard / Git integration:
+#   Build command:    pnpm install --frozen-lockfile && pnpm run build
+#   Output directory: .vitepress/dist
+# Manual deploy:
+#   pnpm run build && pnpm dlx wrangler pages deploy
+
+name = "walkman-docs"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = ".vitepress/dist"

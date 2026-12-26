@@ -1,0 +1,24 @@
+# Walkman Linux / musicOS Docs
+
+Bilingual (English / Simplified Chinese) VitePress documentation site for Sony MT8590 Walkman hardware, backup/recovery, `bootui`, and `musicOS`.
+
+## Local Development
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+## Production Build
+
+```bash
+pnpm run build
+pnpm run preview
+```
+
+Static output is generated in `.vitepress/dist`.
+
+## Deployment
+
+- **Cloudflare Pages**: configured via `wrangler.toml` (`pages_build_output_dir = ".vitepress/dist"`). In the dashboard, set build command to `pnpm install --frozen-lockfile && pnpm run build` and output directory to `.vitepress/dist`.
+- **GitHub Pages**: build with `pnpm run build` and publish `.vitepress/dist`.
