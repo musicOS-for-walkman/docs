@@ -4,6 +4,7 @@
 //
 // Env overrides:
 //   WASM_DEMO_URL        direct tarball URL (overrides GitHub release lookup)
+//   DEMO_MEDIA_BASE_URL  remote media root URL (e.g. Cloudflare R2 bucket with manifest.json)
 //   GITHUB_TOKEN         optional token (only needed if musicOS repo is private)
 //   SKIP_DEMO_FETCH=1    skip download (useful for fast offline doc edits)
 //   REQUIRE_DEMO_FETCH=1 fail the build if the download fails (auto-enabled on CF_PAGES=1)
@@ -136,12 +137,17 @@ export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
     .slice(0, 10)
   const htmlPath = join(targetDir, 'index.html')
   const html = readFileSync(htmlPath, 'utf8')
-  const stamped = html.replace(
+  let stamped = html.replace(
     /\bsrc=(["']?)index\.js(?:\?[^"'\s>]*)?\1/,
     `src="index.js?v=${version}"`
   )
   if (stamped === html) {
     throw new Error('failed to stamp index.js script tag in index.html')
+  }
+  const mediaBase = (process.env.DEMO_MEDIA_BASE_URL || '').trim()
+  if (mediaBase) {
+    stamped = stamped.replace('__MUSICOS_MEDIA_BASE__', mediaBase)
+    console.log(`[fetch-demo] Configured remote media base: ${mediaBase}`)
   }
   writeFileSync(htmlPath, stamped, 'utf8')
   console.log(`[fetch-demo] Ready in ${targetDir} (${(result.buf.length / 1048576).toFixed(2)} MiB archive, v=${version})`)
