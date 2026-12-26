@@ -141,6 +141,9 @@ export default withMermaid(defineConfig({
   cleanUrls: true,
   srcExclude: ['README.md'],
   head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
     ['meta', { property: 'og:image', content: 'https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:image', content: 'https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg' }],

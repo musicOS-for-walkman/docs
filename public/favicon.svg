@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="musicOS Logo">
+  <title>musicOS Logo</title>
+  <defs>
+    <linearGradient id="musicos-grad" gradientUnits="userSpaceOnUse" x1="20" y1="50" x2="234" y2="196">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#musicos-grad)" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 20 124 C 33 102, 46 86, 58 86 C 67 86, 66 102, 61 118 C 56 134, 44 168, 35 194"/>
+    <path d="M 56.09 132.97 C 66.95 100.75, 84 86, 101 86 C 114 86, 116 102, 110 120 C 104 138, 94 166, 86 191"/>
+    <path d="M 104.84 135.17 C 115.89 103.02, 133 86, 150 86 C 163 86, 165 102, 158 122 C 151 142, 141 168, 141 181 C 141 193, 154 192, 171 174"/>
+  </g>
+  <g fill="url(#musicos-grad)" transform="translate(206 79) skewX(-17) translate(-206 -79)">
+    <rect x="181.60" y="71.00" width="6.40" height="16.00" rx="3.20"/>
+    <rect x="192.20" y="62.50" width="6.40" height="33.00" rx="3.20"/>
+    <rect x="202.80" y="57.00" width="6.40" height="44.00" rx="3.20"/>
+    <rect x="213.40" y="62.50" width="6.40" height="33.00" rx="3.20"/>
+    <rect x="224.00" y="71.00" width="6.40" height="16.00" rx="3.20"/>
+  </g>
+</svg>
