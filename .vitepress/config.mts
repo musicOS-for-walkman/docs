@@ -1,5 +1,7 @@
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
+import { fetchDemo } from '../scripts/fetch-demo.mjs'
 
 const enSidebar = [
   {
@@ -208,5 +210,9 @@ export default withMermaid(defineConfig({
       useMaxWidth: true,
       htmlLabels: true,
     },
+  },
+
+  async buildEnd(siteConfig) {
+    await fetchDemo(join(siteConfig.outDir, 'demo'))
   },
 }))

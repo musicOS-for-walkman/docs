@@ -1,20 +1,20 @@
-#!/usr/bin/env node
-// Fetch the rolling musicOS WebAssembly demo bundle into public/demo/
-// before VitePress builds the site.
+// Fetch the rolling musicOS WebAssembly demo bundle into a target directory
+// (defaults to public/demo/ when run directly, or .vitepress/dist/demo/ when
+// invoked from VitePress buildEnd).
 //
 // Env overrides:
 //   WASM_DEMO_URL        direct tarball URL (overrides GitHub release lookup)
-//   GITHUB_TOKEN         optional token (needed while musicOS-for-walkman/musicOS is private)
+//   GITHUB_TOKEN         optional token (only needed if musicOS repo is private)
 //   SKIP_DEMO_FETCH=1    skip download (useful for fast offline doc edits)
-//   REQUIRE_DEMO_FETCH=1 fail the build if the download fails
+//   REQUIRE_DEMO_FETCH=1 fail the build if the download fails (auto-enabled on CF_PAGES=1)
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-const DEMO_DIR = join(ROOT, 'public', 'demo')
+const DEFAULT_DEMO_DIR = join(ROOT, 'public', 'demo')
 const TMP_TAR = join(ROOT, '.vitepress', 'cache', 'musicos-wasm-demo.tar.gz')
 const REPO = process.env.WASM_DEMO_REPO || 'musicOS-for-walkman/musicOS'
 const TAG = process.env.WASM_DEMO_TAG || 'wasm-demo-latest'
@@ -32,9 +32,11 @@ const REQUIRED_FILES = [
   'wasm-audio-worklet.js',
 ]
 
-if (process.env.SKIP_DEMO_FETCH === '1') {
-  console.log('[fetch-demo] SKIP_DEMO_FETCH=1; skipping.')
-  process.exit(0)
+function hasValidBundle(dir) {
+  return REQUIRED_FILES.every((name) => {
+    const p = join(dir, name)
+    return existsSync(p) && statSync(p).size > 0
+  })
 }
 
 async function fetchArchive() {
@@ -82,51 +84,66 @@ async function fetchArchive() {
   return { ok: true, buf: Buffer.from(await resp.arrayBuffer()) }
 }
 
-async function main() {
+export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
+  if (process.env.SKIP_DEMO_FETCH === '1') {
+    console.log('[fetch-demo] SKIP_DEMO_FETCH=1; skipping.')
+    return
+  }
+  if (hasValidBundle(targetDir)) {
+    console.log(`[fetch-demo] Bundle already present in ${targetDir}; reusing.`)
+    return
+  }
+
+  const required =
+    process.env.REQUIRE_DEMO_FETCH === '1' || process.env.CF_PAGES === '1'
+
   let result
   try {
     result = await fetchArchive()
   } catch (err) {
-    handleUnavailable(`network error: ${err.message}`)
+    handleUnavailable(`network error: ${err.message}`, targetDir, required)
     return
   }
 
   if (!result.ok) {
-    handleUnavailable(result.reason)
+    handleUnavailable(result.reason, targetDir, required)
     return
   }
 
   mkdirSync(dirname(TMP_TAR), { recursive: true })
   writeFileSync(TMP_TAR, result.buf)
 
-  rmSync(DEMO_DIR, { recursive: true, force: true })
-  mkdirSync(DEMO_DIR, { recursive: true })
-  execFileSync('tar', ['-xzf', TMP_TAR, '-C', DEMO_DIR], { stdio: 'inherit' })
+  rmSync(targetDir, { recursive: true, force: true })
+  mkdirSync(targetDir, { recursive: true })
+  execFileSync('tar', ['-xzf', TMP_TAR, '-C', targetDir], { stdio: 'inherit' })
   rmSync(TMP_TAR, { force: true })
 
   for (const name of REQUIRED_FILES) {
-    const p = join(DEMO_DIR, name)
+    const p = join(targetDir, name)
     if (!existsSync(p) || statSync(p).size === 0) {
       throw new Error(`extracted bundle is missing or empty: ${name}`)
     }
   }
-  console.log(`[fetch-demo] Ready in public/demo/ (${(result.buf.length / 1048576).toFixed(2)} MiB archive)`)
+  console.log(`[fetch-demo] Ready in ${targetDir} (${(result.buf.length / 1048576).toFixed(2)} MiB archive)`)
 }
 
-function handleUnavailable(reason) {
+function handleUnavailable(reason, targetDir, required) {
   const msg = `[fetch-demo] Unable to fetch WASM demo (${reason}).`
-  if (process.env.REQUIRE_DEMO_FETCH === '1') {
-    console.error(msg)
-    process.exit(1)
+  if (required) {
+    throw new Error(msg)
   }
-  if (existsSync(join(DEMO_DIR, 'index.html'))) {
-    console.warn(`${msg} Keeping existing public/demo/.`)
+  if (existsSync(join(targetDir, 'index.html'))) {
+    console.warn(`${msg} Keeping existing ${targetDir}.`)
   } else {
     console.warn(`${msg} Continuing build without /demo/ bundle.`)
   }
 }
 
-main().catch((err) => {
-  console.error(`[fetch-demo] Error: ${err.message}`)
-  process.exit(1)
-})
+const isCli =
+  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
+if (isCli) {
+  fetchDemo(process.argv[2] || DEFAULT_DEMO_DIR).catch((err) => {
+    console.error(`[fetch-demo] Error: ${err.message}`)
+    process.exit(1)
+  })
+}
