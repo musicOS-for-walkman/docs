@@ -2,6 +2,14 @@
 
 Hardware notes, backup and recovery procedures, dual-boot tooling, and open-source OS documentation for Sony MT8590-based Walkman players (**NW-ZX300A** and **NW-WM1A**).
 
+<figure class="hero-photo">
+  <picture>
+    <source srcset="https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.webp" type="image/webp" />
+    <img src="https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg" alt="Sony NW-WM1A (left) and NW-ZX300A (right) running musicOS" width="2560" height="1440" />
+  </picture>
+  <figcaption>Sony NW-WM1A (left) and NW-ZX300A (right) running musicOS.</figcaption>
+</figure>
+
 > Want to try the UI first? Launch the <a href="/demo/" target="_blank" rel="external">Interactive WebAssembly Live Demo</a> directly in your browser.
 
 ::: warning Heavy development

@@ -2,6 +2,14 @@
 
 面向 Sony MT8590 系列 Walkman（**NW-ZX300A**、**NW-WM1A**）的硬件研究、备份救砖、双启动与开源系统文档。
 
+<figure class="hero-photo">
+  <picture>
+    <source srcset="https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.webp" type="image/webp" />
+    <img src="https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg" alt="运行 musicOS 的 Sony NW-WM1A（左）与 NW-ZX300A（右）" width="2560" height="1440" />
+  </picture>
+  <figcaption>运行 musicOS 的 Sony NW-WM1A（左）与 NW-ZX300A（右）。</figcaption>
+</figure>
+
 > 想先体验界面？直接打开 <a href="/demo/?lang=zh" target="_blank" rel="external">WebAssembly 浏览器在线体验</a>。
 
 ::: warning 重度开发中

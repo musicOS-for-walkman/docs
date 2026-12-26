@@ -140,6 +140,11 @@ export default withMermaid(defineConfig({
   description: 'Hardware documentation, recovery guides, bootui, and musicOS for Sony MT8590 Walkman players',
   cleanUrls: true,
   srcExclude: ['README.md'],
+  head: [
+    ['meta', { property: 'og:image', content: 'https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: 'https://media.musicos.ntzyz.io/DSC03657/musicos-walkman-hero-16x9.jpg' }],
+  ],
 
   themeConfig: {
     outline: { level: [2, 3] },
