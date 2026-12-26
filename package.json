@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vitepress dev .",
+    "fetch-demo": "node scripts/fetch-demo.mjs",
+    "prebuild": "node scripts/fetch-demo.mjs",
     "build": "vitepress build .",
     "preview": "vitepress preview ."
   },

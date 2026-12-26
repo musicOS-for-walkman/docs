@@ -2,6 +2,8 @@
 
 面向 Sony MT8590 系列 Walkman（**NW-ZX300A**、**NW-WM1A**）的硬件研究、备份救砖、双启动与开源系统文档。
 
+> 想先体验界面？直接打开 <a href="/demo/?lang=zh" target="_blank" rel="external">WebAssembly 浏览器在线体验</a>。
+
 ::: warning 重度开发中
 musicOS 目前处于重度开发阶段，可能存在较多 bug，部分功能仍在持续完善中；IPC/RPC 协议、SDK API、Web/MCP 接口与配置结构均可能频繁变动且不保证向后兼容。
 :::

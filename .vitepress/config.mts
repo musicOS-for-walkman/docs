@@ -170,6 +170,7 @@ export default withMermaid(defineConfig({
       themeConfig: {
         nav: [
           { text: 'User Guide', link: '/guide/first-installation' },
+          { text: 'Live Demo', link: '/demo/', target: '_blank', rel: 'external' },
           { text: 'Support Matrix', link: '/overview/device-support' },
           { text: 'Backup & Recovery', link: '/backup-recovery/backup' },
           { text: 'musicOS', link: '/musicos/install' },
@@ -186,6 +187,7 @@ export default withMermaid(defineConfig({
       themeConfig: {
         nav: [
           { text: '使用指南', link: '/zh/guide/first-installation' },
+          { text: '在线体验', link: '/demo/?lang=zh', target: '_blank', rel: 'external' },
           { text: '支持矩阵', link: '/zh/overview/device-support' },
           { text: '备份与救砖', link: '/zh/backup-recovery/backup' },
           { text: 'musicOS', link: '/zh/musicos/install' },

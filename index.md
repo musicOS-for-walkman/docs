@@ -2,6 +2,8 @@
 
 Hardware notes, backup and recovery procedures, dual-boot tooling, and open-source OS documentation for Sony MT8590-based Walkman players (**NW-ZX300A** and **NW-WM1A**).
 
+> Want to try the UI first? Launch the <a href="/demo/" target="_blank" rel="external">Interactive WebAssembly Live Demo</a> directly in your browser.
+
 ::: warning Heavy development
 musicOS is under active, heavy development. Expect bugs, unfinished features, and frequent breaking changes across IPC/RPC protocols, SDK APIs, Web/MCP endpoints, and configuration layouts.
 :::
