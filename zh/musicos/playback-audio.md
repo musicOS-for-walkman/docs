@@ -13,7 +13,7 @@ musicOS 采用前后端分离架构：
 | **默认前端** | `musicos-shell` | 基于 LVGL 9.6 + GLES2 60 fps 场景合成；提供完整系统设置（Wi-Fi、蓝牙、AirPlay、USB DAC、5 段 PEQ、存储/UMS、电源与日志）、深浅主题、原厂字体链与全屏可视化（示波器 / FFT / 横屏磁带） |
 | **Classic 前端** | `musicos-ui-classic` | 零 LVGL 依赖的轻量化听歌前端（~206 KiB）：上半区 4:3 LCD 视窗（含 GLES2 3D Cover Flow 与抗锯齿倾斜封面），下半区虚拟 Click Wheel（同时支持触控直滑列表）。屏蔽繁琐硬件设置，需要调整系统时一键 `Switch to musicOS` 热切回默认前端 |
 
-第三方开发者可基于 MIT 许可的 **`libmusicos_frontend.a`** 与 **`libmusicos_wire.a`** 编写完全独立的自定义前端，通信协议见代码仓 `docs/frontend-protocol.md`。
+第三方开发者可基于 MIT 许可的 **`libmusicos_frontend.a`** 与 **`libmusicos_wire.a`** 编写完全独立的自定义前端，详见[系统架构与前后端通信](architecture-ipc.md)与[自制 UI 前端指南](custom-ui.md)。
 
 ---
 

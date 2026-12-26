@@ -31,6 +31,8 @@
 - [播放、前端与硬件音频](musicos/playback-audio.md) — 双前端切换、原生音频直出、5 段硬件 EQ 与双源混音
 - [连接与网络服务](musicos/connectivity.md) — USB DAC / UMS、蓝牙收发、Wi-Fi、SSH、WebUI/MCP 与 AirPlay
 - [电源管理与存储布局](musicos/power-storage.md) — 熄屏降频、休眠、低电量保护与 p27/p29/SD 分层
+- [系统架构与前后端通信](musicos/architecture-ipc.md) — 进程与库分层框图、控制面协议 v2 与共享内存数据面
+- [自制 UI 前端指南](musicos/custom-ui.md) — SDK/平台层接入、真机必答契约与热切换注册
 
 ### 6. 硬件参考百科
 - [SoC、启动链与机型对比](hardware/platform-and-bootchain.md) — MT8590 平台实测与 ZX300A / WM1A 差异

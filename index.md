@@ -31,6 +31,8 @@ Complete a [full device backup](backup-recovery/backup.md) before flashing any p
 - [Playback, Frontends & Audio](musicos/playback-audio.md) — LVGL/Classic hot-swap frontends, native PCM output, hardware 5-band PEQ, and dual-source mixing
 - [Connectivity & Network Services](musicos/connectivity.md) — USB DAC/UMS, Bluetooth TX/RX, CONSYS Wi-Fi, SSH, WebUI/MCP, and AirPlay 2
 - [Power Management & Storage](musicos/power-storage.md) — display/CPU scaling, suspend caveats, battery cutoffs, and `p27`/`p29`/SD layout
+- [System Architecture & IPC](musicos/architecture-ipc.md) — process diagram, library layering, NDJSON protocol v2, and SHM data plane
+- [Building a Custom UI](musicos/custom-ui.md) — SDK/platform integration, mandatory hardware contracts, and hot-swap registration
 
 ### 6. Hardware Reference
 - [SoC, Boot Chain & Devices](hardware/platform-and-bootchain.md) — MT8590 boot chain and NW-ZX300A vs. NW-WM1A hardware comparison

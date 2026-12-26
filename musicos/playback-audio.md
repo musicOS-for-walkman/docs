@@ -13,7 +13,7 @@ Two native frontends ship out of the box:
 | **Default shell** | `musicos-shell` | LVGL 9.6 + GLES2 60 fps compositor; full system settings (Wi-Fi, Bluetooth, AirPlay, USB DAC, 5-band PEQ, storage/UMS, power, logs), light/dark themes, stock font chain, and full-screen visualizers (oscilloscope / FFT / landscape cassette) |
 | **Classic shell** | `musicos-ui-classic` | Zero-LVGL lightweight listening UI (~206 KiB): upper 4:3 LCD viewport (with GLES2 3D Cover Flow and antialiased tilted covers) + lower virtual Click Wheel (with direct touch scrolling on lists). Keeps settings minimal; select `Switch to musicOS` to hot-swap back to the full shell |
 
-Third-party developers can build standalone frontends against the MIT-licensed **`libmusicos_frontend.a`** and **`libmusicos_wire.a`** libraries (protocol spec in `docs/frontend-protocol.md` in the code repo).
+Third-party developers can build standalone frontends against the MIT-licensed **`libmusicos_frontend.a`** and **`libmusicos_wire.a`** libraries — see [System Architecture & IPC](architecture-ipc.md) and [Building a Custom UI](custom-ui.md).
 
 ---
 

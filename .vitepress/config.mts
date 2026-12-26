@@ -38,6 +38,8 @@ const enSidebar = [
       { text: 'Playback, Frontends & Audio', link: '/musicos/playback-audio' },
       { text: 'Connectivity & Network', link: '/musicos/connectivity' },
       { text: 'Power & Storage Layout', link: '/musicos/power-storage' },
+      { text: 'Architecture & IPC', link: '/musicos/architecture-ipc' },
+      { text: 'Building a Custom UI', link: '/musicos/custom-ui' },
     ],
   },
   {
@@ -88,6 +90,8 @@ const zhSidebar = [
       { text: '播放、前端与硬件音频', link: '/zh/musicos/playback-audio' },
       { text: '连接与网络服务', link: '/zh/musicos/connectivity' },
       { text: '电源管理与存储布局', link: '/zh/musicos/power-storage' },
+      { text: '系统架构与前后端通信', link: '/zh/musicos/architecture-ipc' },
+      { text: '自制 UI 前端指南', link: '/zh/musicos/custom-ui' },
     ],
   },
   {
@@ -108,6 +112,9 @@ export default defineConfig({
 
   themeConfig: {
     outline: { level: [2, 3] },
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/musicOS-for-walkman' },
+    ],
     search: {
       provider: 'local',
       options: {
