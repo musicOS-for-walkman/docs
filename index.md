@@ -1,6 +1,6 @@
-# Walkman Linux / musicOS Documentation
+# musicOS
 
-Hardware notes, backup and recovery procedures, dual-boot tooling, and open-source OS documentation for Sony MT8590-based Walkman players (**NW-ZX300A** and **NW-WM1A**).
+An open-source Linux audio player OS for **Sony NW-ZX300A** and **NW-WM1A** Walkman players.
 
 <figure class="hero-photo">
   <picture>
@@ -10,56 +10,55 @@ Hardware notes, backup and recovery procedures, dual-boot tooling, and open-sour
   <figcaption>Sony NW-WM1A (left) and NW-ZX300A (right) running musicOS.</figcaption>
 </figure>
 
-> Want to try the UI first? Launch the <a href="/demo/" target="_blank" rel="external">Interactive WebAssembly Live Demo</a> directly in your browser.
+> Try it in your browser right now: <a href="/demo/" target="_blank" rel="external">Interactive WebAssembly Live Demo</a> · Ready to install? Start with [First Installation](guide/first-installation.md) or browse the sidebar for full documentation.
 
-::: warning Heavy development
-musicOS is under active, heavy development. Expect bugs, unfinished features, and frequent breaking changes across IPC/RPC protocols, SDK APIs, Web/MCP endpoints, and configuration layouts.
+## Why musicOS
+
+At first, I tried adding features directly on top of Sony's stock Walkman firmware. In practice, too many of the things I actually wanted were out of reach inside a closed userland — simultaneous dual-source audio mixing, a genuinely low-latency USB DAC mode, and letting AI tools inspect and organize my music library.
+
+Instead of fighting Sony's proprietary stack forever, I kept Sony's stock Linux kernel and hardware audio drivers and built a clean player OS from scratch for my own daily use — defining playback, UI, and connectivity on my own terms.
+
+## Screenshots
+
+<div class="gallery-grid">
+  <figure>
+    <img src="/images/home-compact.png" alt="musicOS home screen and Now Playing" />
+    <figcaption>Default touch UI</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/classic-main.png" alt="Hot-swappable Classic Click Wheel UI" />
+    <figcaption>Classic Click Wheel UI</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/eq-pro.png" alt="Hardware 5-band parametric EQ" />
+    <figcaption>Hardware 5-band PEQ</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/usbdac-streaming.png" alt="Low-latency USB DAC mode with live waveform" />
+    <figcaption>USB DAC &amp; live scope</figcaption>
+  </figure>
+</div>
+
+## What It Does
+
+- **Non-invasive dual boot**: Keep Sony's stock Walkman firmware intact. Switch between musicOS A/B slots, stock Walkman OS, and standalone USB Mass Storage from the boot menu.
+- **Native audio & mixing**: Gapless hi-res playback over 3.5 mm and 4.4 mm balanced outputs, hardware 5-band parametric EQ, loudness normalization, low-latency USB DAC, and simultaneous dual-source mixing.
+- **Hot-swappable frontends**: A headless audio daemon (`musicosd`) drives interchangeable UIs — switch between the default touch shell, the Click Wheel UI, or your own custom frontend built on the MIT C SDK without interrupting playback.
+- **Wireless & AI-ready control**: Bidirectional Bluetooth audio, Wi-Fi, SSH, AirPlay 2 streaming, plus a built-in Web UI, REST API, and native MCP server for managing playback and library metadata with AI agents.
+
+## Status & Safety
+
+::: warning Active development
+musicOS is under heavy development. Expect bugs, unfinished edges, and breaking changes across IPC protocols, SDK APIs, Web/MCP endpoints, and configuration formats.
 :::
 
-::: danger Back up first
-Complete a [full device backup](backup-recovery/backup.md) before flashing any partition. `pro_info`, `nvram`, `nvp`, `seccfg`, and `boot0` are unique to each unit and must never be restored across devices.
+::: danger Back up before flashing
+Complete a [full device backup](backup-recovery/backup.md) before writing any partition. Device-unique partitions (`pro_info`, `nvram`, `nvp`, `seccfg`, `boot0`) cannot be restored from another unit.
 :::
 
-## Sections
+## Quick Links
 
-### 1. Overview & Support
-- [Project Overview & Architecture](overview/index.md) — what musicOS is, what it is not, and how the four layers fit together
-- [Device & Feature Support Matrix](overview/device-support.md) — verified subsystem status across NW-ZX300A and NW-WM1A
-- [FAQ & Licensing](overview/faq.md) — common misconceptions, risk boundaries, and component licenses
-
-### 2. User Guide
-- [First Installation](guide/first-installation.md) — end-to-end linear walkthrough from stock Walkman to first musicOS boot
-- [Music Library & Playback](guide/music-library-playback.md) — adding music, home controls, hardware 5-band PEQ, and Classic UI
-- [Bluetooth Pairing](guide/bluetooth-pairing.md) — headphones/speakers (TX), codec & LDAC tuning, and receiver mode (RX)
-- [Wi-Fi & SSH](guide/wifi-ssh.md) — 2.4 GHz Wi-Fi setup and public-key Dropbear SSH
-- [AirPlay](guide/airplay.md) — streaming local audio to HomePod and AirPlay 2 speakers
-- [USB DAC & UMS](guide/usb-dac-ums.md) — UAC2 headphone DAC mode, runtime UMS, and standalone `bootui` UMS
-- [Web UI & MCP](guide/web-ui-mcp.md) — browser pairing, LAN vs. SSH tunnel access, and agent Bearer tokens
-- [Power & Battery](guide/power-battery.md) — screen-off blind controls, idle shutdown, and dual battery cutoffs
-- [Troubleshooting](guide/troubleshooting.md) — common boot, USB, Wi-Fi, and AirPlay fixes plus log collection
-
-### 3. Modding & Preparation
-- [Host Setup & Tools](modding/host-setup.md) — ADB, MediaTek flash tools, and Linux udev rules
-- [Enabling Root ADB](modding/enable-adb.md) — stock ADB behavior, `AdbEnabler`, and shell caveats
-- [Stock Firmware & UPG Channel](modding/stock-firmware.md) — Sony UPG updates, StockRevert ordering, and `scsitool`
-
-### 4. Backup & Recovery
-- [Full Backup & Verification](backup-recovery/backup.md) — dumping partitions, preserving EBR gaps, and verifying images
-- [Recovery & Unbricking](backup-recovery/recovery.md) — ADB, Preloader, BROM, and UPG recovery paths
-
-### 5. Bootloader & Dual Boot
-- [p8 Initramfs Boot Layer](bootloader/index.md) — dual-boot design, WDT rescue guard, and building/flashing `p8`
-- [bootui Menu & UMS Mode](bootloader/bootui.md) — slot selection, boot logs, and standalone USB Mass Storage
-
-### 6. musicOS
-- [Building, Flashing & Rollback](musicos/install.md) — Buildroot A/B rootfs builds, safe slot updates, and fast rollback
-- [Playback, Frontends & Audio](musicos/playback-audio.md) — LVGL/Classic hot-swap frontends, native PCM output, hardware 5-band PEQ, and dual-source mixing
-- [Connectivity & Network Services](musicos/connectivity.md) — USB DAC/UMS, Bluetooth TX/RX, CONSYS Wi-Fi, SSH, WebUI/MCP, and AirPlay 2
-- [Power Management & Storage](musicos/power-storage.md) — display/CPU scaling, suspend caveats, battery cutoffs, and `p27`/`p29`/SD layout
-- [System Architecture & IPC](musicos/architecture-ipc.md) — process diagram, library layering, NDJSON protocol v2, and SHM data plane
-- [Building a Custom UI](musicos/custom-ui.md) — SDK/platform integration, mandatory hardware contracts, and hot-swap registration
-
-### 7. Hardware Reference
-- [SoC, Boot Chain & Devices](hardware/platform-and-bootchain.md) — MT8590 boot chain and NW-ZX300A vs. NW-WM1A hardware comparison
-- [Partitions, EBR Gaps & Boot Logo](hardware/partitions.md) — full 29-partition map, hidden EBR regions, and the `logo` container format
-- [Subsystems & Kernel Constraints](hardware/subsystems.md) — CXD3778GF audio, DSEE findings, display/input, CONSYS, and Linux 3.10.26 limits
+- [First Installation](guide/first-installation.md) — linear walkthrough from stock Walkman to your first musicOS boot
+- [Device & Feature Support](overview/device-support.md) — verified status on NW-ZX300A and NW-WM1A
+- [Backup & Recovery](backup-recovery/backup.md) — full partition backup and unbricking paths
+- [Architecture & Custom UI](musicos/architecture-ipc.md) — daemon/frontend split, protocol v2, and writing your own UI

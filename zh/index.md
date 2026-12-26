@@ -1,6 +1,6 @@
-# Walkman Linux / musicOS 文档
+# musicOS
 
-面向 Sony MT8590 系列 Walkman（**NW-ZX300A**、**NW-WM1A**）的硬件研究、备份救砖、双启动与开源系统文档。
+面向 **Sony NW-ZX300A** 与 **NW-WM1A** Walkman 播放器的开源 Linux 音频系统。
 
 <figure class="hero-photo">
   <picture>
@@ -10,56 +10,55 @@
   <figcaption>运行 musicOS 的 Sony NW-WM1A（左）与 NW-ZX300A（右）。</figcaption>
 </figure>
 
-> 想先体验界面？直接打开 <a href="/demo/?lang=zh" target="_blank" rel="external">WebAssembly 浏览器在线体验</a>。
+> 想先体验界面？直接打开 <a href="/demo/?lang=zh" target="_blank" rel="external">WebAssembly 浏览器在线体验</a> · 准备上机折腾可从[首次安装指南](guide/first-installation.md)开始，完整文档请见左侧导航栏。
+
+## 为什么要做 musicOS
+
+最开始我也尝试过在索尼原生固件上补功能，但封闭的用户态始终卡住很多真正想要的东西：比如双源混音、低延迟的 USB DAC，以及把曲库交给 AI 工具来检索和管理，在原厂固件里都很难落地。
+
+与其反复和黑盒固件较劲，不如保留索尼原厂的 Linux 内核与硬件音频驱动，从头给自己写一套完全掌控的播放器系统——用最自由的方式定义每天听歌、交互和连接设备的体验。
+
+## 实机截图
+
+<div class="gallery-grid">
+  <figure>
+    <img src="/images/home-compact.png" alt="musicOS 默认触屏主页" />
+    <figcaption>默认触屏界面</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/classic-main.png" alt="可热切换的 Classic 转盘界面" />
+    <figcaption>Classic 转盘前端</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/eq-pro.png" alt="硬件 5 段参数均衡器" />
+    <figcaption>硬件 5 段参数 EQ</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/usbdac-streaming.png" alt="低延迟 USB DAC 与实时波形" />
+    <figcaption>USB DAC 与实时波形</figcaption>
+  </figure>
+</div>
+
+## 主要功能
+
+- **无侵入双启动**：不动原厂固件分区，开机菜单自由切换 musicOS A/B 槽位、索尼原版 Walkman 系统与独立 U 盘模式。
+- **原生音频与混音**：3.5 mm / 4.4 mm 平衡口无缝高解析播放、硬件 5 段参数 EQ、响度均衡、低延迟 USB DAC，以及本地播放与外部音频源的同步混音。
+- **可热切换的前端架构**：无头音频守护进程 `musicosd` 负责全部播放与硬件控制，前台 UI 可在不中断播放的前提下热切换——自带触屏主界面与复古转盘界面，也提供 MIT 许可的 C SDK 方便自制 UI。
+- **无线连接与 AI 管理**：双向蓝牙音频、Wi-Fi、SSH、AirPlay 2 投送，并内置 Web 管理台、REST API 与原生 MCP 服务，可直接用 AI Agent 检索、整理和控制曲库。
+
+## 当前状态与安全提示
 
 ::: warning 重度开发中
-musicOS 目前处于重度开发阶段，可能存在较多 bug，部分功能仍在持续完善中；IPC/RPC 协议、SDK API、Web/MCP 接口与配置结构均可能频繁变动且不保证向后兼容。
+musicOS 目前处于持续迭代阶段，仍可能存在 bug 与未完善细节；IPC/RPC 协议、SDK API、Web/MCP 接口及配置结构均可能发生不兼容调整。
 :::
 
-::: danger 先备份再动手
-刷写任何分区前，先完成[完整备份](backup-recovery/backup.md)。每台设备的 `pro_info`、`nvram`、`nvp`、`seccfg` 与 `boot0` 均不可跨机通用。
+::: danger 刷机前请先备份
+刷写任何分区前，请务必先完成[全机备份](backup-recovery/backup.md)。`pro_info`、`nvram`、`nvp`、`seccfg`、`boot0` 均为单机唯一分区，不可跨机恢复。
 :::
 
-## 导航
+## 快速入口
 
-### 1. 总览与支持状态
-- [项目简介与架构](overview/index.md) — musicOS 是什么、不是什么，以及四层系统边界
-- [设备与功能支持矩阵](overview/device-support.md) — ZX300A / WM1A 逐项能力实测状态
-- [常见问题与许可边界](overview/faq.md) — 常见误区、风险边界与开源许可说明
-
-### 2. 使用指南（User Guide）
-- [首次安装指南](guide/first-installation.md) — 从零上手到首次启动 musicOS 的完整线性流程
-- [曲库与播放](guide/music-library-playback.md) — 导歌路径、主页交互、硬件 5 段 PEQ 与 Classic 前端
-- [蓝牙配对与收发](guide/bluetooth-pairing.md) — 耳机配对、LDAC 编码设置与蓝牙接收模式
-- [Wi-Fi 与无线 SSH](guide/wifi-ssh.md) — 2.4 GHz Wi-Fi 连接与公钥无线 SSH
-- [AirPlay 投送](guide/airplay.md) — 投送本地曲库至 HomePod 与 AirPlay 2 扬声器
-- [USB 声卡与大容量存储](guide/usb-dac-ums.md) — USB DAC 延迟与波形、运行时 UMS 与 `bootui` 独立 UMS
-- [Web 管理台与 MCP](guide/web-ui-mcp.md) — 浏览器配对、局域网/SSH 隧道访问与 Agent 令牌
-- [电源与电池](guide/power-battery.md) — 熄屏盲操、空闲关机与双层低电量保护
-- [常见问题排查](guide/troubleshooting.md) — 启动、USB、Wi-Fi、AirPlay 速查表与日志收集
-
-### 3. 前置准备（Mod 指南）
-- [主机环境与工具](modding/host-setup.md) — ADB、MediaTek 刷机工具与 Linux udev 规则
-- [激活 Root ADB](modding/enable-adb.md) — 原厂 ADB 开关机制与机型差异
-- [原厂固件与 UPG 通道](modding/stock-firmware.md) — 官方更新机制、CFW 回退顺序与 `scsitool`
-
-### 4. 备份与救砖
-- [全机备份与校验](backup-recovery/backup.md) — 抓取分区、补全 EBR 空隙与校验镜像
-- [变砖分级与恢复](backup-recovery/recovery.md) — ADB、Preloader、BROM 与官方更新四条恢复通道
-
-### 5. 引导与双启动
-- [p8 initramfs 引导层](bootloader/index.md) — 双系统原理、WDT 救援保护与镜像构建
-- [bootui 启动菜单与 UMS 模式](bootloader/bootui.md) — 槽位切换、日志查看与独立 USB 大容量存储
-
-### 6. musicOS
-- [构建、刷槽与回滚](musicos/install.md) — Buildroot A/B 镜像编译、安装与快速回退
-- [播放、前端与硬件音频](musicos/playback-audio.md) — 双前端切换、原生音频直出、5 段硬件 EQ 与双源混音
-- [连接与网络服务](musicos/connectivity.md) — USB DAC / UMS、蓝牙收发、Wi-Fi、SSH、WebUI/MCP 与 AirPlay
-- [电源管理与存储布局](musicos/power-storage.md) — 熄屏降频、休眠、低电量保护与 p27/p29/SD 分层
-- [系统架构与前后端通信](musicos/architecture-ipc.md) — 进程与库分层框图、控制面协议 v2 与共享内存数据面
-- [自制 UI 前端指南](musicos/custom-ui.md) — SDK/平台层接入、真机必答契约与热切换注册
-
-### 7. 硬件参考百科
-- [SoC、启动链与机型对比](hardware/platform-and-bootchain.md) — MT8590 平台实测与 ZX300A / WM1A 差异
-- [分区表、EBR 空隙与开机 Logo](hardware/partitions.md) — 29 个分区偏移、隐藏分区表与 `logo` 容器格式
-- [硬件子系统与内核约束](hardware/subsystems.md) — CXD3778GF、DSEE 实证、显示输入、CONSYS 与 3.10 内核边界
+- [首次安装指南](guide/first-installation.md) — 从原厂机器到首次启动 musicOS 的完整流程
+- [设备与功能支持矩阵](overview/device-support.md) — NW-ZX300A 与 NW-WM1A 实测支持状态
+- [全机备份与救砖](backup-recovery/backup.md) — 分区备份校验与多通道恢复方案
+- [系统架构与自制 UI](musicos/architecture-ipc.md) — 前后端拆分、控制面协议与自定义前端开发
