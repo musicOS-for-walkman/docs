@@ -126,8 +126,9 @@ export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
     }
   }
 
-  // Stamp index.js with a content hash so returning browsers never mix a
-  // previously cached index.js with a freshly deployed index.wasm.
+  // Stamp index.js with a content hash so returning browsers and CDN caches
+  // never mix a cached index.js with a freshly deployed index.wasm.
+  // Match both quoted and Emscripten-minified unquoted src=index.js attributes.
   const version = createHash('sha256')
     .update(readFileSync(join(targetDir, 'index.js')))
     .update(readFileSync(join(targetDir, 'index.wasm')))
@@ -135,10 +136,14 @@ export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
     .slice(0, 10)
   const htmlPath = join(targetDir, 'index.html')
   const html = readFileSync(htmlPath, 'utf8')
-  const stamped = html.replace(/src="index\.js(?:\?[^"]*)?"/, `src="index.js?v=${version}"`)
-  if (stamped !== html) {
-    writeFileSync(htmlPath, stamped, 'utf8')
+  const stamped = html.replace(
+    /\bsrc=(["']?)index\.js(?:\?[^"'\s>]*)?\1/,
+    `src="index.js?v=${version}"`
+  )
+  if (stamped === html) {
+    throw new Error('failed to stamp index.js script tag in index.html')
   }
+  writeFileSync(htmlPath, stamped, 'utf8')
   console.log(`[fetch-demo] Ready in ${targetDir} (${(result.buf.length / 1048576).toFixed(2)} MiB archive, v=${version})`)
 }
 
