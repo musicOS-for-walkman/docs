@@ -9,7 +9,8 @@
 //   REQUIRE_DEMO_FETCH=1 fail the build if the download fails (auto-enabled on CF_PAGES=1)
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -124,7 +125,21 @@ export async function fetchDemo(targetDir = DEFAULT_DEMO_DIR) {
       throw new Error(`extracted bundle is missing or empty: ${name}`)
     }
   }
-  console.log(`[fetch-demo] Ready in ${targetDir} (${(result.buf.length / 1048576).toFixed(2)} MiB archive)`)
+
+  // Stamp index.js with a content hash so returning browsers never mix a
+  // previously cached index.js with a freshly deployed index.wasm.
+  const version = createHash('sha256')
+    .update(readFileSync(join(targetDir, 'index.js')))
+    .update(readFileSync(join(targetDir, 'index.wasm')))
+    .digest('hex')
+    .slice(0, 10)
+  const htmlPath = join(targetDir, 'index.html')
+  const html = readFileSync(htmlPath, 'utf8')
+  const stamped = html.replace(/src="index\.js(?:\?[^"]*)?"/, `src="index.js?v=${version}"`)
+  if (stamped !== html) {
+    writeFileSync(htmlPath, stamped, 'utf8')
+  }
+  console.log(`[fetch-demo] Ready in ${targetDir} (${(result.buf.length / 1048576).toFixed(2)} MiB archive, v=${version})`)
 }
 
 function handleUnavailable(reason, targetDir, required) {
