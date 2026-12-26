@@ -4,62 +4,46 @@ musicOS 将音频播放、网络服务、界面监管与画面渲染拆分为独
 
 ## 1. 运行时进程架构
 
-```text
-                           ┌──────────────────────────┐
-                           │     musicos-launcher     │  监管活跃 UI，
-                           │  /etc/musicos/           │  通过 SIGUSR1 / frontend.target
-                           │  frontends.json          │  热切换前端（2 秒 SIGTERM 宽限）
-                           └────────────┬─────────────┘
-                                        │ fork / exec（同时仅运行一个前端）
-                                        ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  当前主前端（Primary Frontend）                                              │
-│  musicos-shell (LVGL) | musicos-ui-classic | musicos-ui-ref | 自制 UI       │
-│  独占 /dev/graphics/fb0（Mali EGL/GLES2）与 evdev 触控/按键输入               │
-└──────────┬───────────────────────────────────────────────────▲─────────────┘
-           │ 控制面：/run/musicos/core.sock                     │ 数据面：
-           │ AF_UNIX SOCK_STREAM（NDJSON RPC v2，role=primary） │ • MusicosTapShm（只读 PCM 环）
-           │                                                   │ • .argb 封面缓存文件
-           ▼                                                   │
-┌──────────────────────────────────────────────────────────────┴─────────────┐
-│  musicosd（无头核心守护进程）                                                │
-│  音频引擎（ALSA hw:0,0 / BT / AirPlay / 混音）· SQLite 曲库 ·               │
-│  电源状态机 · 硬件 5 段 EQ · 存储/UMS · Wi-Fi 与蓝牙控制面                    │
-└─────┬───────────────────────────────┬──────────────────────────┬───────────┘
-      │ SOCK_SEQPACKET PCM            │ AF_UNIX（role=webd，      │ AF_UNIX
-      │ + 私有控制通道                 │ SO_PEERCRED 校验 UID）   │（controller / observer）
-      ▼                               ▼                          ▼
-┌───────────────────┐       ┌───────────────────────┐    ┌───────────────┐
-│ musicos-airplayd  │       │ musicos-webd (Rust)   │    │  musicos-ctl  │
-│ 按需 AirPlay 发射 │       │ 降权 Web / MCP 服务   │    │  CLI / 脚本   │
-└───────────────────┘       └───────────────────────┘    └───────────────┘
+```mermaid
+flowchart TD
+    LAUNCHER["musicos-launcher（/etc/musicos/frontends.json）"]
+    UI["当前主前端：musicos-shell · classic · ref · 自制 UI"]
+    DAEMON["musicosd：音频引擎 · SQLite 曲库 · 电源 · 5 段 EQ · 存储 · 蓝牙/Wi-Fi"]
+    AIRPLAY["musicos-airplayd（按需 AirPlay 2 发射）"]
+    WEBD["musicos-webd（Rust，降权 Web / MCP）"]
+    CTL["musicos-ctl（CLI / 脚本）"]
+
+    LAUNCHER -->|"fork/exec · SIGTERM 热切换（2 秒宽限）"| UI
+    UI -->|"控制面：/run/musicos/core.sock（NDJSON RPC v2，primary）"| DAEMON
+    DAEMON -.->|"数据面：MusicosTapShm（只读 PCM）+ .argb 封面缓存"| UI
+    DAEMON -->|"SOCK_SEQPACKET PCM + 私有控制"| AIRPLAY
+    WEBD -->|"AF_UNIX（role=webd，SO_PEERCRED 校验 UID）"| DAEMON
+    CTL -->|"AF_UNIX（controller / observer）"| DAEMON
 ```
 
 ## 2. 静态库正交分层
 
 `player/` 内部按职责拆成正交的静态归档库，由 `scripts/arch-check.py` 在编译与链接期强制校验边界，防止反向依赖：
 
-```text
-                       ┌────────────────────────────────────┐
-                       │       libmusicos_wire.a (MIT)      │
-                       │  JSON 编解码 · SHM Tap · EQ 数学    │
-                       └──────────┬──────────────┬──────────┘
-                                  │              │
-         ┌────────────────────────▼──┐    ┌──────▼─────────────────────────┐
-         │     libmusicos_core.a     │    │   libmusicos_frontend.a (MIT)  │
-         │  守护进程引擎与 RpcServer  │    │  MfClient · MfView · mf_cmd_*  │
-         │  （0 UI / 0 GL 依赖）      │    │  （0 LVGL / 0 GL / 0 core 头） │
-         └───────────────────────────┘    └──────────────┬─────────────────┘
-                                                         │
-                                     ┌───────────────────┴───────────────────┐
-                                     │         前端可执行文件（C / C++）      │
-                                     └───────────────────┬───────────────────┘
-                                                         │（可选组合）
-                                          ┌──────────────▼──────────────────┐
-                                          │ libmusicos_platform.a (GPLv3+)  │
-                                          │ present_* (EGL/SDL) + mp_input_*│
-                                          │ （0 LVGL / 0 SDK / 0 后端头）    │
-                                          └─────────────────────────────────┘
+```mermaid
+flowchart BT
+    WIRE["libmusicos_wire.a (MIT) · JSON · SHM Tap · EQ 数学"]
+    CORE["libmusicos_core.a · 守护进程引擎与 RpcServer"]
+    SDK["libmusicos_frontend.a (MIT) · MfClient · MfView · mf_cmd_*"]
+    PLAT["libmusicos_platform.a (GPLv3+ + Sony EGL) · present_* · mp_input_*"]
+
+    DAEMON["musicosd"]
+    CTL["musicos-ctl"]
+    UI["前端程序（shell · classic · ref · 自制 UI）"]
+    BOOTUI["bootui（initramfs）"]
+
+    CORE --> WIRE
+    SDK --> WIRE
+    DAEMON --> CORE
+    CTL --> SDK
+    UI --> SDK
+    UI -.->|"可选组合"| PLAT
+    BOOTUI --> PLAT
 ```
 
 - **`libmusicos_frontend.a` + `libmusicos_wire.a`（MIT）**：纯 C99 + POSIX，封装握手、事件环、序号缺口检测、同代快照重同步与 `op_id` 追踪，不含任何图形、字体或音频依赖。

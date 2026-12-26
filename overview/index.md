@@ -18,14 +18,22 @@ musicOS is a standalone open-source Linux userland for MT8590 Walkman players, n
 
 ## Four-Layer Layout
 
-```text
-boot0 (Preloader) → p7 (LK)                        [proprietary, untouched]
-  └─ p8: Sony 3.10.26 kernel + musicOS initramfs    [bootui menu / WDT rescue / standalone UMS]
-       ├─ Sony    → exec stock /init.real directly
-       └─ musicOS → switch_root to read-only A/B rootfs on p27
-                      ├─ Init services (S00..S96: NVP / DAC / CONSYS BT+Wi-Fi / EQ / battd / Avahi)
-                      ├─ Daemons: musicosd (audio/library/power/RPC), musicos-airplayd, musicos-webd
-                      └─ Frontends: musicos-shell (LVGL) / musicos-ui-classic (gapless hot-swap)
+```mermaid
+flowchart TD
+    B0["boot0 (Preloader) → p7 (LK) · proprietary, untouched"]
+    P8["p8: Sony 3.10.26 Kernel + musicOS initramfs (bootui / WDT / UMS)"]
+    SONY["Stock Sony OS (exec /init.real)"]
+
+    subgraph P27 ["p27 Read-Only A/B Rootfs"]
+        INIT["Init Services (S00..S96: NVP · DAC · CONSYS BT/Wi-Fi · EQ · battd · Avahi)"]
+        DAEMON["Daemons: musicosd · musicos-airplayd · musicos-webd"]
+        UI["Frontends: musicos-shell (LVGL) · musicos-ui-classic (hot-swap)"]
+        INIT --> DAEMON --> UI
+    end
+
+    B0 --> P8
+    P8 -->|"Sony"| SONY
+    P8 -->|"switch_root"| P27
 ```
 
 Layers stay decoupled: updating userland only replaces one `.ext4` slot image on `p27` without touching `p8`; extra hardware features are shipped as out-of-tree `.ko` modules without rebuilding the stock kernel.

@@ -18,14 +18,22 @@ musicOS 是为 MT8590 系列 Walkman 打造的独立开源用户态系统，不�
 
 ## 四层结构
 
-```text
-boot0 (Preloader) → p7 (LK)                        [闭源，原封保留]
-  └─ p8: Sony 3.10.26 内核 + musicOS initramfs      [双启动菜单 bootui / WDT 救援 / 独立 UMS]
-       ├─ 选 Sony    → 直接交还原厂 /init.real
-       └─ 选 musicOS → switch_root 到 p27 A/B 只读 rootfs
-                         ├─ 系统服务层（S00..S96：NVP / DAC / CONSYS BT+Wi-Fi / EQ / battd / Avahi）
-                         ├─ 守护层：musicosd（音频/曲库/电源/RPC）、musicos-airplayd、musicos-webd
-                         └─ 前端层：musicos-shell（LVGL）/ musicos-ui-classic（热切换不断音）
+```mermaid
+flowchart TD
+    B0["boot0 (Preloader) → p7 (LK) · 闭源，原封保留"]
+    P8["p8: Sony 3.10.26 内核 + musicOS initramfs（bootui / WDT 救援 / 独立 UMS）"]
+    SONY["原厂 Sony 系统（直接 exec /init.real）"]
+
+    subgraph P27 ["p27 只读 A/B Rootfs"]
+        INIT["系统服务层（S00..S96：NVP · DAC · CONSYS BT/Wi-Fi · EQ · battd · Avahi）"]
+        DAEMON["守护层：musicosd · musicos-airplayd · musicos-webd"]
+        UI["前端层：musicos-shell (LVGL) · musicos-ui-classic（热切换不断音）"]
+        INIT --> DAEMON --> UI
+    end
+
+    B0 --> P8
+    P8 -->|"选 Sony"| SONY
+    P8 -->|"switch_root"| P27
 ```
 
 各层解耦：只换用户态只需更新 `p27` 下的单个 `.ext4` 槽位镜像，不必动 `p8`；修改内核扩展通过独立的树外 `.ko` 模块加载，不必重编主内核。

@@ -4,62 +4,46 @@ musicOS splits audio playback, network services, UI supervision, and rendering i
 
 ## 1. Runtime Process Architecture
 
-```text
-                           ┌──────────────────────────┐
-                           │     musicos-launcher     │  supervises active UI,
-                           │  /etc/musicos/           │  hot-swaps via SIGUSR1 /
-                           │  frontends.json          │  frontend.target (2 s SIGTERM)
-                           └────────────┬─────────────┘
-                                        │ fork / exec (one active at a time)
-                                        ▼
-┌────────────────────────────────────────────────────────────────────────────┐
-│  Active Primary Frontend                                                   │
-│  musicos-shell (LVGL) | musicos-ui-classic | musicos-ui-ref | custom UI    │
-│  Owns /dev/graphics/fb0 (Mali EGL/GLES2) & evdev input                     │
-└──────────┬───────────────────────────────────────────────────▲─────────────┘
-           │ Control Plane: /run/musicos/core.sock             │ Data Plane:
-           │ AF_UNIX SOCK_STREAM (NDJSON RPC v2, role=primary) │ • MusicosTapShm (RO PCM ring)
-           │                                                   │ • .argb cover cache files
-           ▼                                                   │
-┌──────────────────────────────────────────────────────────────┴─────────────┐
-│  musicosd (Headless Core Daemon)                                           │
-│  Audio engine (ALSA hw:0,0 / BT / AirPlay / Mixer) · SQLite library ·      │
-│  Power state machine · Hardware 5-band EQ · Storage/UMS · Wi-Fi & BT       │
-└─────┬───────────────────────────────┬──────────────────────────┬───────────┘
-      │ SOCK_SEQPACKET PCM            │ AF_UNIX (role=webd,      │ AF_UNIX
-      │ + private control             │ SO_PEERCRED UID check)   │ (controller / observer)
-      ▼                               ▼                          ▼
-┌───────────────────┐       ┌───────────────────────┐    ┌───────────────┐
-│ musicos-airplayd  │       │ musicos-webd (Rust)   │    │  musicos-ctl  │
-│ On-demand AirPlay │       │ Unprivileged web/MCP  │    │  CLI / scripts│
-└───────────────────┘       └───────────────────────┘    └───────────────┘
+```mermaid
+flowchart TD
+    LAUNCHER["musicos-launcher (/etc/musicos/frontends.json)"]
+    UI["Active Primary Frontend: musicos-shell · classic · ref · custom UI"]
+    DAEMON["musicosd: Audio · SQLite Library · Power · 5-Band EQ · Storage · BT/Wi-Fi"]
+    AIRPLAY["musicos-airplayd (on-demand AirPlay 2 Sender)"]
+    WEBD["musicos-webd (Rust, unprivileged Web / MCP)"]
+    CTL["musicos-ctl (CLI / scripts)"]
+
+    LAUNCHER -->|"fork/exec · SIGTERM hot-swap (2 s)"| UI
+    UI -->|"Control: /run/musicos/core.sock (NDJSON RPC v2, primary)"| DAEMON
+    DAEMON -.->|"Data: MusicosTapShm (RO PCM) + .argb cover cache"| UI
+    DAEMON -->|"SOCK_SEQPACKET PCM + control"| AIRPLAY
+    WEBD -->|"AF_UNIX (role=webd, SO_PEERCRED UID)"| DAEMON
+    CTL -->|"AF_UNIX (controller / observer)"| DAEMON
 ```
 
 ## 2. Static Library Layering
 
 Inside `player/`, shared code is split into orthogonal static libraries with strict compile-time include boundaries (enforced by `scripts/arch-check.py`):
 
-```text
-                       ┌────────────────────────────────────┐
-                       │       libmusicos_wire.a (MIT)      │
-                       │  JSON codec · SHM tap · EQ math    │
-                       └──────────┬──────────────┬──────────┘
-                                  │              │
-         ┌────────────────────────▼──┐    ┌──────▼─────────────────────────┐
-         │     libmusicos_core.a     │    │   libmusicos_frontend.a (MIT)  │
-         │  Daemon engine & RpcServer│    │  MfClient · MfView · mf_cmd_*  │
-         │  (zero UI / GL headers)   │    │  (0 LVGL / 0 GL / 0 core hdrs) │
-         └───────────────────────────┘    └──────────────┬─────────────────┘
-                                                         │
-                                     ┌───────────────────┴───────────────────┐
-                                     │       Frontend Binary (C / C++)       │
-                                     └───────────────────┬───────────────────┘
-                                                         │ (optional)
-                                          ┌──────────────▼──────────────────┐
-                                          │ libmusicos_platform.a (GPLv3+)  │
-                                          │ present_* (EGL/SDL) + mp_input_*│
-                                          │ (0 LVGL / 0 SDK / 0 daemon hdrs)│
-                                          └─────────────────────────────────┘
+```mermaid
+flowchart BT
+    WIRE["libmusicos_wire.a (MIT) · JSON · SHM Tap · EQ math"]
+    CORE["libmusicos_core.a · Daemon Engine & RpcServer"]
+    SDK["libmusicos_frontend.a (MIT) · MfClient · MfView · mf_cmd_*"]
+    PLAT["libmusicos_platform.a (GPLv3+ + Sony EGL) · present_* · mp_input_*"]
+
+    DAEMON["musicosd"]
+    CTL["musicos-ctl"]
+    UI["Frontends (shell · classic · ref · custom UI)"]
+    BOOTUI["bootui (initramfs)"]
+
+    CORE --> WIRE
+    SDK --> WIRE
+    DAEMON --> CORE
+    CTL --> SDK
+    UI --> SDK
+    UI -.->|"optional"| PLAT
+    BOOTUI --> PLAT
 ```
 
 - **`libmusicos_frontend.a` + `libmusicos_wire.a` (MIT)**: pure C99 + POSIX. Handles connection, handshake, event buffering, sequence gap detection, generation resync, and `op_id` tracking. Contains zero graphics, font, or audio dependencies.

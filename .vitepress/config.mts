@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { withMermaid } from 'vitepress-plugin-mermaid'
 
 const enSidebar = [
   {
@@ -104,7 +105,7 @@ const zhSidebar = [
   },
 ]
 
-export default defineConfig({
+export default withMermaid(defineConfig({
   title: 'Walkman Linux / musicOS',
   description: 'Hardware documentation, recovery guides, bootui, and musicOS for Sony MT8590 Walkman players',
   cleanUrls: true,
@@ -169,4 +170,11 @@ export default defineConfig({
       },
     },
   },
-})
+
+  mermaid: {
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+    },
+  },
+}))
