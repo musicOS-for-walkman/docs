@@ -12,6 +12,14 @@
 
 > 想先体验界面？直接打开 <a href="/demo/?lang=zh" target="_blank" rel="external">WebAssembly 浏览器在线体验</a> · 准备上机折腾可从[首次安装指南](guide/first-installation.md)开始，完整文档请见左侧导航栏。
 
+::: warning 重度开发中
+musicOS 目前处于持续迭代阶段，仍可能存在 bug 与未完善细节；IPC/RPC 协议、SDK API、Web/MCP 接口及配置结构均可能发生不兼容调整。
+:::
+
+::: danger 刷机前请先备份
+刷写任何分区前，请务必先完成[全机备份](backup-recovery/backup.md)。`pro_info`、`nvram`、`nvp`、`seccfg`、`boot0` 均为单机唯一分区，不可跨机恢复。
+:::
+
 ## 为什么要做 musicOS
 
 最开始我也尝试过在索尼原生固件上补功能，但封闭的用户态始终卡住很多真正想要的东西：比如双源混音、低延迟的 USB DAC，以及把曲库交给 AI 工具来检索和管理，在原厂固件里都很难落地。
@@ -45,16 +53,6 @@
 - **原生音频与混音**：3.5 mm / 4.4 mm 平衡口无缝高解析播放、硬件 5 段参数 EQ、响度均衡、低延迟 USB DAC，以及本地播放与外部音频源的同步混音。
 - **可热切换的前端架构**：无头音频守护进程 `musicosd` 负责全部播放与硬件控制，前台 UI 可在不中断播放的前提下热切换——自带触屏主界面与复古转盘界面，也提供 MIT 许可的 C SDK 方便自制 UI。
 - **无线连接与 AI 管理**：双向蓝牙音频、Wi-Fi、SSH、AirPlay 2 投送，并内置 Web 管理台、REST API 与原生 MCP 服务，可直接用 AI Agent 检索、整理和控制曲库。
-
-## 当前状态与安全提示
-
-::: warning 重度开发中
-musicOS 目前处于持续迭代阶段，仍可能存在 bug 与未完善细节；IPC/RPC 协议、SDK API、Web/MCP 接口及配置结构均可能发生不兼容调整。
-:::
-
-::: danger 刷机前请先备份
-刷写任何分区前，请务必先完成[全机备份](backup-recovery/backup.md)。`pro_info`、`nvram`、`nvp`、`seccfg`、`boot0` 均为单机唯一分区，不可跨机恢复。
-:::
 
 ## 快速入口
 

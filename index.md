@@ -12,6 +12,14 @@ An open-source Linux audio player OS for **Sony NW-ZX300A** and **NW-WM1A** Walk
 
 > Try it in your browser right now: <a href="/demo/" target="_blank" rel="external">Interactive WebAssembly Live Demo</a> · Ready to install? Start with [First Installation](guide/first-installation.md) or browse the sidebar for full documentation.
 
+::: warning Active development
+musicOS is under heavy development. Expect bugs, unfinished edges, and breaking changes across IPC protocols, SDK APIs, Web/MCP endpoints, and configuration formats.
+:::
+
+::: danger Back up before flashing
+Complete a [full device backup](backup-recovery/backup.md) before writing any partition. Device-unique partitions (`pro_info`, `nvram`, `nvp`, `seccfg`, `boot0`) cannot be restored from another unit.
+:::
+
 ## Why musicOS
 
 At first, I tried adding features directly on top of Sony's stock Walkman firmware. In practice, too many of the things I actually wanted were out of reach inside a closed userland — simultaneous dual-source audio mixing, a genuinely low-latency USB DAC mode, and letting AI tools inspect and organize my music library.
@@ -45,16 +53,6 @@ Instead of fighting Sony's proprietary stack forever, I kept Sony's stock Linux 
 - **Native audio & mixing**: Gapless hi-res playback over 3.5 mm and 4.4 mm balanced outputs, hardware 5-band parametric EQ, loudness normalization, low-latency USB DAC, and simultaneous dual-source mixing.
 - **Hot-swappable frontends**: A headless audio daemon (`musicosd`) drives interchangeable UIs — switch between the default touch shell, the Click Wheel UI, or your own custom frontend built on the MIT C SDK without interrupting playback.
 - **Wireless & AI-ready control**: Bidirectional Bluetooth audio, Wi-Fi, SSH, AirPlay 2 streaming, plus a built-in Web UI, REST API, and native MCP server for managing playback and library metadata with AI agents.
-
-## Status & Safety
-
-::: warning Active development
-musicOS is under heavy development. Expect bugs, unfinished edges, and breaking changes across IPC protocols, SDK APIs, Web/MCP endpoints, and configuration formats.
-:::
-
-::: danger Back up before flashing
-Complete a [full device backup](backup-recovery/backup.md) before writing any partition. Device-unique partitions (`pro_info`, `nvram`, `nvp`, `seccfg`, `boot0`) cannot be restored from another unit.
-:::
 
 ## Quick Links
 
