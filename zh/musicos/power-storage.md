@@ -13,7 +13,7 @@
 
 ### 深度休眠（`autosleep=mem`）与空闲关机
 - **休眠条件**：熄屏、未播放、电池供电且无活跃抑制锁（如 Wi-Fi `keep_awake`、AirPlay 或 Web 传输租约）持续 10 秒后，通过释放 wake lock 触发内核 `autosleep=mem`。
-  - **当前默认关闭（`auto_suspend=0`）**：因原厂 Mali `eglTerminate` 在多次休眠唤醒后偶发卡死，出厂保持关闭，待根治后默认开启。
+  - **当前默认关闭（`auto_suspend=0`）**：因原厂 Mali `eglTerminate` 在多次休眠唤醒后偶发卡死，出厂默认关闭。
 - **12 小时空闲关机**：基于 `CLOCK_BOOTTIME` 计时（可选“播放时也计时”），配合持久化 `/dev/alarm` 实现睡眠中到期唤醒关机。
 
 ### 低电量双层保护与安全关机
@@ -32,7 +32,7 @@ musicOS 严格隔离原厂分区、系统状态与用户曲库，实现运行时
 | `p19`（`android`） | `/system` | **全程只读** | 原厂驱动、Mali EGL、DAC 音量/调音表、Wi-Fi/BT 固件 |
 | `p28`（`usrdata`） | `/run/p28`（临时） | **严禁写入**（`ro,noload`） | 仅启动时只读提取原厂 `BT_Addr` |
 | `p27`（`option3`，~1 GiB ext4） | `/opt3` | `rw` | **A/B Rootfs 槽位**（`/opt3/musicOS/rootfs-{a,b}.ext4`）与**全部持久化状态**（`/opt3/musicOS/data/`） |
-| `p29`（`contents`，vfat） | `/contents` | `rw`（UMS 时可卸载） | 用户音乐（`/contents/Music`）、引导标志（`boot.default`）与调试 scratch（`data.ext4`） |
+| `p29`（`contents`，vfat） | `/contents` | `rw`（UMS 时可卸载） | 用户音乐（`/contents/Music`）与引导标志（`boot.default`） |
 | `mmcblk1p1`（外置 SD，exFAT/FAT） | `/contents_ext` | `rw`（按设置自动挂载） | 外置曲库（`/contents_ext/MUSIC`） |
 
 ### 持久化状态目录（`/opt3/musicOS/data/`）
@@ -44,4 +44,4 @@ musicOS 严格隔离原厂分区、系统状态与用户曲库，实现运行时
 - 外观与系统配置：`display.conf`、`theme.conf`、`font.conf`、`font.otf`、`power.conf`、`storage.conf`、`usbdac.conf`、`session.*`
 - 无线与安全凭据：`bluetooth/`、`wifi/{prefs.json,wpa_supplicant.conf}`、`ssh/`、`web/`
 
-> 正因为字体、日志、数据库与固件缓存全部迁出 `p29`，运行时开启 USB 大容量存储才能干净卸载 `/contents`，把内部存储以**可写模式**交给电脑。
+> 由于字体、日志、数据库与运行时缓存均位于 `p27` 而非 `p29`，运行时开启 USB 大容量存储才能干净卸载 `/contents`，把内部存储以**可写模式**交给电脑。

@@ -16,12 +16,11 @@ musicOS adds dual-boot and rescue capabilities by replacing only the ramdisk ins
 
 When booting musicOS, `/boot.sh` reads `/contents/musicOS/boot.default` (`a` / `b` / `sony`):
 
-1. Tries the default slot first, falls back to the alternate slot (`rootfs-a.ext4` / `rootfs-b.ext4`), then legacy `rootfs.ext4`.
-2. For each slot, checks **`p27` (`/opt3/musicOS/`)** first and falls back to `/contents/musicOS/`.
-3. Mounts the selected rootfs read-only via loop, bind-mounts `p27` read-write onto `/opt3` inside the new root, and runs `switch_root /newroot /sbin/init`.
+1. Loads the default slot from **`p27` (`/opt3/musicOS/rootfs-{a,b}.ext4`)**, falling back to the alternate slot if the default slot is missing or unusable.
+2. Mounts the selected rootfs read-only via loop, bind-mounts `p27` read-write onto `/opt3` inside the new root, and runs `switch_root /newroot /sbin/init`.
 
 ::: warning Known stock chainload caveat
-On a clean Sony 2.02 base, chainloading `/init.real` via `boot.once=sony` currently hits an open `appmgrservice` reboot issue after ~16 seconds (tracked in `docs/sony-selector.md` in the code repo). If you want to return to clean stock OS for daily use, flash back your backed-up `parts/bootimg.img`.
+On a clean Sony 2.02 base, chainloading `/init.real` via `boot.once=sony` can hit an `appmgrservice` reboot after ~16 seconds. If you want to return to clean stock OS for daily use, flash back your backed-up `parts/bootimg.img`.
 :::
 
 ## Building the `p8` Image

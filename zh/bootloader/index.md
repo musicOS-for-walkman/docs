@@ -16,12 +16,11 @@ musicOS 通过替换 `p8`（`bootimg`，16 MiB）里的 ramdisk 实现双系统�
 
 选定 musicOS 时，引导层读取 `/contents/musicOS/boot.default`（`a` / `b` / `sony`）：
 
-1. 优先尝试默认槽位镜像，不可用则自动尝试另一槽位（`rootfs-a.ext4` / `rootfs-b.ext4`），最后回退 `rootfs.ext4`。
-2. 每个槽位优先从 **`p27`（`/opt3/musicOS/`）** 查找，找不到时才回退迁移期旧路径 `/contents/musicOS/`。
-3. 选定后以只读 loop 挂载 rootfs、将 `p27` 以 `rw` bind 进新 root 的 `/opt3`，最后 `switch_root /newroot /sbin/init`。
+1. 优先从 **`p27`（`/opt3/musicOS/rootfs-{a,b}.ext4`）** 加载默认槽位镜像，不可用时自动尝试另一槽位。
+2. 选定后以只读 loop 挂载 rootfs、将 `p27` 以 `rw` bind 进新 root 的 `/opt3`，最后 `switch_root /newroot /sbin/init`。
 
-::: warning 已知原厂回退排查项
-在纯净 Sony 2.02 基座上，通过 `boot.once=sony` 链式回退 `/init.real` 时，原厂 `appmgrservice` 存在约 16 秒后触发重启的排查项（详见代码仓 `docs/sony-selector.md`）。如需切回纯净原厂长期使用，直接刷回备份的 `parts/bootimg.img` 即可恢复。
+::: warning 已知原厂回退限制
+在纯净 Sony 2.02 基座上，通过 `boot.once=sony` 链式回退 `/init.real` 时，原厂 `appmgrservice` 会在约 16 秒后触发重启。如需切回纯净原厂长期使用，直接刷回备份的 `parts/bootimg.img` 即可恢复。
 :::
 
 ## 构建 `p8` 引导镜像

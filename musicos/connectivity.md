@@ -8,9 +8,7 @@ Because Sony's Linux 3.10 kernel uses legacy `android_usb`, USB modes are **mutu
 |---|---|---|
 | **ADB (default)** | `adb` | Debugging and slot updates; USB-only, no unauthenticated TCP port |
 | **USB DAC** | `audio_func` | UAC2 PCM DAC with 10–160 ms configurable latency; can auto-bridge audio out to a connected Bluetooth headset |
-| **USB Mass Storage (MSC)** | `mass_storage,adb` | LUN0 exports external SD card (writable); LUN1 exports internal `p29` (unmounts `/data` and `/contents` for writable export, falling back to read-only if busy). Keeps ADB active and uses a 15-second heartbeat guard to remount cleanly on disconnect or crash |
-
-> USB RNDIS networking has been superseded by onboard Wi-Fi; MTP is not currently enabled.
+| **USB Mass Storage (MSC)** | `mass_storage,adb` | LUN0 exports external SD card (writable); LUN1 exports internal `p29` (unmounts `/contents` for writable export, falling back to read-only if busy). Keeps ADB active and uses a 15-second heartbeat guard to remount cleanly on disconnect or crash |
 
 ---
 
@@ -48,11 +46,11 @@ An unprivileged Rust daemon `musicos-webd` (running as `musicos-web` with `gid=3
 ### Authentication Boundaries
 - **Authenticated by default**: aside from minimal `/api/v1/status` and pairing endpoints, every read/write API and `/mcp` requires valid credentials.
 - **Browser vs. Agent scopes**: browsers pair via an on-device 8-digit code / QR (`HttpOnly` + `SameSite=Strict` cookie + CSRF header); scripts and AI agents use scoped Bearer tokens (`wmk_...`) that require on-screen approval in High Security mode and can never hold `manage` scope.
-- **Plain HTTP in v1**: use `LAN` mode only on trusted private networks and switch to `Tunnel` over SSH on untrusted networks.
+- **Plain HTTP**: use `LAN` mode only on trusted private networks and switch to `Tunnel` over SSH on untrusted networks.
 
 ---
 
 ## 5. AirPlay 2 Audio (`musicos-airplayd`)
 
 - **Sender (working)**: standalone pure-C daemon `musicos-airplayd` supervised on demand by `musicosd`. Discovers receivers via mDNS (verified against HomePod) and streams encrypted 44.1 kHz ALAC from the local library; exits cleanly when stopped to release resources and wake locks.
-- **Receiver (WIP)**: planned second phase as an external audio input feeding the mixer; AirPlay video and screen mirroring are non-goals.
+- **Receiver**: not yet supported. AirPlay video and screen mirroring are out of scope.

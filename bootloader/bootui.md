@@ -16,7 +16,6 @@ On power-on, `bootui` starts a 10-second countdown focusing the last selected ta
 | `Shutdown` | Sync and power off |
 
 - **Controls**: tap directly on the touchscreen, or navigate with `Volume +`/`Volume -` and confirm with `Play/Pause` (any input cancels the 10-second countdown).
-- **HOLD switch**: no longer selects the boot target; kept purely as a hardware switch state.
 - **Diagnostics**: `bootui` writes logs to `/contents/musicOS/bootui.log` (falling back to `/tmp/bootui.log` while `/contents` is unmounted).
 
 ---

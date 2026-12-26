@@ -32,7 +32,7 @@ musicOS separates stock partitions, OS state, and user media so runtime processe
 | `p19` (`android`) | `/system` | **Always read-only** | Stock modules, Mali EGL, DAC/tone tables, Wi-Fi/BT firmware |
 | `p28` (`usrdata`) | `/run/p28` (temp) | **Never write** (`ro,noload`) | Read-only source for stock `BT_Addr` at boot |
 | `p27` (`option3`, ~1 GiB ext4) | `/opt3` | `rw` | **A/B rootfs slots** (`/opt3/musicOS/rootfs-{a,b}.ext4`) & **all persistent state** (`/opt3/musicOS/data/`) |
-| `p29` (`contents`, vfat) | `/contents` | `rw` (unmountable for UMS) | User music (`/contents/Music`), boot flags (`boot.default`), debug scratch (`data.ext4`) |
+| `p29` (`contents`, vfat) | `/contents` | `rw` (unmountable for UMS) | User music (`/contents/Music`) and boot flags (`boot.default`) |
 | `mmcblk1p1` (microSD, exFAT/FAT) | `/contents_ext` | `rw` (auto-mount optional) | External music library (`/contents_ext/MUSIC`) |
 
 ### Persistent State (`/opt3/musicOS/data/`)
@@ -44,4 +44,4 @@ All user configuration and caches live here and **survive A/B rootfs upgrades**:
 - UI & system config: `display.conf`, `theme.conf`, `font.conf`, `font.otf`, `power.conf`, `storage.conf`, `usbdac.conf`, `session.*`
 - Wireless & credentials: `bluetooth/`, `wifi/{prefs.json,wpa_supplicant.conf}`, `ssh/`, `web/`
 
-> Moving fonts, logs, databases, and runtime caches off `p29` is what lets runtime UMS cleanly unmount `/contents` and expose internal storage **writable** to a host PC.
+> Because fonts, logs, databases, and runtime caches all live on `p27` rather than `p29`, runtime UMS can cleanly unmount `/contents` and expose internal storage **writable** to a host PC.

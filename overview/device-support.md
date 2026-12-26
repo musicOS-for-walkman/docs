@@ -2,9 +2,8 @@
 
 Status legend:
 - **Working**: verified end-to-end on real hardware
-- **Partial**: core path works with known caveats or open follow-ups
-- **WIP**: architecture or code partially landed, pending full verification
-- **Unsupported**: not implemented or out of scope for now
+- **Partial**: core path works with known caveats
+- **Unsupported**: not implemented or out of scope
 
 ## Target Devices
 
@@ -23,7 +22,7 @@ NW-WM1Z, NW-A45, and NW-A55 share the MT8590 family but have not been ported or 
 |---|---|---|---|---|
 | **Boot** | `bootui` menu & A/B slot switching | Working | Working | Native 480×800 / 480×854 layouts |
 | **Boot** | `bootui` standalone UMS mode | Working | Working | Exports `p29`, full eMMC, or SD card |
-| **Boot** | Chainloading stock Sony OS | Partial | Partial | Stock 2.02 base has an open `appmgrservice` reboot issue |
+| **Boot** | Chainloading stock Sony OS | Partial | Partial | Stock 2.02 base hits an `appmgrservice` reboot |
 | **Display** | Mali-450 GLES2 60 fps compositor | Working | Working | Per-page GPU switches (home, browser, panel, FFT) |
 | **Input** | Touchscreen, side keys & HOLD | Working | Working | Capability-based evdev probing; optional `touch60` module |
 | **Frontend** | Default LVGL shell (`musicos-shell`) | Working | Working | Full settings, light/dark themes, stock font chain |
@@ -38,7 +37,7 @@ NW-WM1Z, NW-A45, and NW-A55 share the MT8590 family but have not been ported or 
 | **Network** | Dropbear wireless SSH (pubkey only) | Working | Working | Password auth disabled; off by default |
 | **Network** | Web UI + REST API + MCP (`musicos-webd`) | Working | Working | Avahi mDNS discovery, pairing auth, LAN & Tunnel modes |
 | **Network** | AirPlay 2 Sender (to HomePod, etc.) | Working | Working | Pure C `musicos-airplayd`, 44.1 kHz ALAC streaming |
-| **Network** | AirPlay 2 Receiver | WIP | WIP | Planned second phase |
+| **Network** | AirPlay 2 Receiver | Unsupported | Unsupported | Not yet implemented |
 | **Storage** | Internal storage + microSD (exFAT) | Working | Working | Dual writable LUNs in runtime UMS |
 | **Power** | Screen-off power cut, CPU scaling & dual battery cutoffs | Working | Working | `musicosd` (3%) + independent `musicos-battd` (1%) |
 | **Power** | `autosleep=mem` deep suspend | Partial | Partial | Implemented; disabled by default due to intermittent Mali `eglTerminate` hangs |
