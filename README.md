@@ -1,5 +1,7 @@
 # Walkman Linux / musicOS Docs
 
+Live documentation site: **https://musicos.ntzyz.io** ([简体中文](https://musicos.ntzyz.io/zh/))
+
 Bilingual (English / Simplified Chinese) VitePress documentation site for Sony MT8590 Walkman hardware, backup/recovery, `bootui`, and `musicOS`.
 
 ## Local Development
