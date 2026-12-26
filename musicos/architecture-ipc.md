@@ -2,6 +2,10 @@
 
 musicOS splits audio playback, network services, UI supervision, and rendering into separate processes so frontends can be swapped, crashed, or replaced without stopping music.
 
+::: warning Unstable APIs
+musicOS is under heavy development: RPC methods, event schemas, C SDK headers, and Web/MCP endpoints are not frozen and may change frequently with breaking updates.
+:::
+
 ## 1. Runtime Process Architecture
 
 ```mermaid

@@ -2,6 +2,10 @@
 
 Hardware notes, backup and recovery procedures, dual-boot tooling, and open-source OS documentation for Sony MT8590-based Walkman players (**NW-ZX300A** and **NW-WM1A**).
 
+::: warning Heavy development
+musicOS is under active, heavy development. Expect bugs, unfinished features, and frequent breaking changes across IPC/RPC protocols, SDK APIs, Web/MCP endpoints, and configuration layouts.
+:::
+
 ::: danger Back up first
 Complete a [full device backup](backup-recovery/backup.md) before flashing any partition. `pro_info`, `nvram`, `nvp`, `seccfg`, and `boot0` are unique to each unit and must never be restored across devices.
 :::

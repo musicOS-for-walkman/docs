@@ -2,6 +2,9 @@
 
 Live documentation site: **https://musicos.ntzyz.io** ([简体中文](https://musicos.ntzyz.io/zh/))
 
+> [!WARNING]
+> **Active development**: musicOS is still under heavy development. Expect bugs, incomplete features, and frequent breaking changes to APIs, IPC/RPC methods, and configuration formats.
+
 Bilingual (English / Simplified Chinese) VitePress documentation site for Sony MT8590 Walkman hardware, backup/recovery, `bootui`, and `musicOS`.
 
 ## Local Development

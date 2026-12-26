@@ -2,6 +2,10 @@
 
 由于播放引擎、曲库索引、硬件 EQ、电源策略与无线网络都已收口在 `musicosd`，为 Walkman 编写一套全新 UI **不需要写一行音频或内核代码**。
 
+::: warning SDK 与协议尚未稳定
+项目仍在重度开发中，`libmusicos_frontend`、`libmusicos_platform` 以及控制面 RPC 接口可能会频繁变动且存在破坏性更新。
+:::
+
 ## 1. 选择接入路线
 
 | 路线 | 依赖库 | 适用场景 |

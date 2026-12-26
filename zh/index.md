@@ -2,6 +2,10 @@
 
 面向 Sony MT8590 系列 Walkman（**NW-ZX300A**、**NW-WM1A**）的硬件研究、备份救砖、双启动与开源系统文档。
 
+::: warning 重度开发中
+musicOS 目前处于重度开发阶段，可能存在较多 bug，部分功能仍在持续完善中；IPC/RPC 协议、SDK API、Web/MCP 接口与配置结构均可能频繁变动且不保证向后兼容。
+:::
+
 ::: danger 先备份再动手
 刷写任何分区前，先完成[完整备份](backup-recovery/backup.md)。每台设备的 `pro_info`、`nvram`、`nvp`、`seccfg` 与 `boot0` 均不可跨机通用。
 :::

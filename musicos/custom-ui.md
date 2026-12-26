@@ -2,6 +2,10 @@
 
 Because `musicosd` owns playback, library indexing, hardware EQ, power policy, and networking, building an alternative Walkman UI requires **zero audio or kernel code**.
 
+::: warning Unstable SDK & IPC
+musicOS is still under heavy development. `libmusicos_frontend`, `libmusicos_platform`, and control-plane RPC methods may change frequently without backwards compatibility.
+:::
+
 ## 1. Choose Your Integration Path
 
 | Approach | Dependencies | Best For |
