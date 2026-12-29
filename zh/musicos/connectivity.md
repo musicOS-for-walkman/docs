@@ -17,7 +17,7 @@
 通过 `S34wmt`（CONSYS 底座）+ `S35bt`（模块化 `bluetooth.ko` + GPL `hci_stp.ko`）暴露标准 Linux `hci0`，上层运行 **BlueZ 5.79 + BlueALSA 4.3.1**：
 
 - **双向支持**：同时支持 **A2DP Source**（发射至蓝牙耳机/音箱）与 **A2DP Sink**（接收手机音频经 Walkman 耳放输出）。
-- **编码支持**：SBC、AAC、LDAC（带 ABR 与 L2CAP MTU 895 补丁）。
+- **编码支持**：公开底包内置 **SBC**（收发）与上游 AOSP **LDAC 编码器 + ABR**（发射，带 L2CAP MTU 895 补丁）；可选 **AAC**、**LDAC 接收解码** 与 **aptX / aptX HD** 可通过 `/opt3/musicOS/addons/bluealsa/` 本地扩展包启用并跨 OTA 保留（详见[蓝牙编解码器与本地可选扩展包](/zh/guide/bluetooth-pairing#蓝牙编解码器与本地可选扩展包)）。
 - **真实蓝牙地址**：启动时以 `ro,noload` 只读读取原厂 `p28/BT_Addr`，保持与原厂一致的物理 MAC，不污染原厂分区。
 
 ---

@@ -17,7 +17,7 @@ Because Sony's Linux 3.10 kernel uses legacy `android_usb`, USB modes are **mutu
 `S34wmt` (shared CONSYS base) and `S35bt` (modular `bluetooth.ko` + GPL `hci_stp.ko`) expose a standard Linux `hci0` running **BlueZ 5.79 + BlueALSA 4.3.1**:
 
 - **Bidirectional**: supports both **A2DP Source** (streaming to headphones/speakers) and **A2DP Sink** (receiving audio from a phone through the Walkman amp).
-- **Codecs**: SBC, AAC, and LDAC (with ABR and L2CAP MTU 895 patch).
+- **Codecs**: public base images ship **SBC** (TX/RX) and upstream AOSP **LDAC encoder + ABR** (TX, with L2CAP MTU 895 patch); optional **AAC**, **LDAC RX decoder**, and **aptX / aptX HD** can be added via OTA-persistent local addons in `/opt3/musicOS/addons/bluealsa/` (see [Bluetooth Pairing & Optional Codecs](/guide/bluetooth-pairing#bluetooth-codecs-optional-local-addons)).
 - **Real BD_ADDR**: reads stock `p28/BT_Addr` via `ro,noload` at boot so the hardware Bluetooth MAC matches stock without writing to `p28`.
 
 ---

@@ -32,7 +32,7 @@ NW-WM1Z、NW-A45 / A55 同属 MT8590 家族但尚未真机适配，切勿直接�
 | **音频** | 硬件 5 段 PEQ（CXD3778GF tone RAM） | 可用 | 可用 | 按耳机保存档案，支持硬件音量表自动 preamp 补偿 |
 | **音频** | 原生 DSD / DoP 输出 | 未支持 | 未支持 | `hw:0,3` 通路预留，暂未对曲库开放 |
 | **外部音频** | USB DAC（UAC2 PCM，10–160 ms 延迟） | 可用 | 可用 | 支持与本地播放双源混音，或转推蓝牙耳机 |
-| **外部音频** | 蓝牙发射 / 接收（SBC / AAC / LDAC） | 可用 | 可用 | BlueZ 5.79 + BlueALSA 4.3.1，复用真实 `BT_Addr` |
+| **外部音频** | 蓝牙发射 / 接收（内置 SBC / LDAC 发射；AAC / LDAC 接收 / aptX / aptX HD 可通过本地扩展包启用） | 可用 | 可用 | BlueZ 5.79 + BlueALSA 4.3.1，复用真实 `BT_Addr` |
 | **无线网络** | 2.4 GHz CONSYS Wi-Fi（WPA/WPA2-PSK） | 可用 | 可用 | 树外三模块，不支持纯 WPA3-SAE 与 802.1X 企业网 |
 | **无线网络** | Dropbear 无线公钥 SSH | 可用 | 可用 | 强制仅公钥登录，默认关闭 |
 | **无线网络** | Web 管理台 + REST API + MCP（`musicos-webd`） | 可用 | 可用 | Avahi mDNS 发现，配对认证，含 LAN 与 SSH Tunnel 模式 |

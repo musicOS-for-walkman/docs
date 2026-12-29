@@ -32,7 +32,7 @@ NW-WM1Z, NW-A45, and NW-A55 share the MT8590 family but have not been ported or 
 | **Audio** | Hardware 5-band PEQ (CXD3778GF) | Working | Working | Per-headphone profiles, hardware volume auto-preamp |
 | **Audio** | Native DSD / DoP output | Unsupported | Unsupported | `hw:0,3` path reserved; not exposed in library yet |
 | **Ext Audio** | USB DAC (UAC2 PCM, 10–160 ms) | Working | Working | Mixes with local playback or bridges out to Bluetooth |
-| **Ext Audio** | Bluetooth TX / RX (SBC / AAC / LDAC) | Working | Working | BlueZ 5.79 + BlueALSA 4.3.1 using stock `BT_Addr` |
+| **Ext Audio** | Bluetooth TX / RX (SBC / LDAC TX built-in; AAC / LDAC RX / aptX / aptX HD via local addon) | Working | Working | BlueZ 5.79 + BlueALSA 4.3.1 using stock `BT_Addr` |
 | **Network** | 2.4 GHz CONSYS Wi-Fi (WPA/WPA2-PSK) | Working | Working | Three out-of-tree modules; no WPA3-only or 802.1X Enterprise |
 | **Network** | Dropbear wireless SSH (pubkey only) | Working | Working | Password auth disabled; off by default |
 | **Network** | Web UI + REST API + MCP (`musicos-webd`) | Working | Working | Avahi mDNS discovery, pairing auth, LAN & Tunnel modes |
