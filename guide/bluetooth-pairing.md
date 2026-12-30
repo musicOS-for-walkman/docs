@@ -79,8 +79,21 @@ The resulting archive (`bluealsa.tar.gz`, ~1 MB) is architecture-compatible with
    ```text
    musicOS/addons/bluealsa.tar.gz
    ```
-3. Safely eject the USB drive and **reboot** the Walkman.
-4. During boot, `S41bluealsa` validates archive safety (≤ 8 MiB, no path traversal or unsafe symlinks) and `BUILDROOT_VERSION` ABI compatibility, atomically installs it into `/opt3/musicOS/addons/bluealsa/`, and renames the file to `bluealsa.tar.gz.installed`. If validation fails, the file is renamed to `bluealsa.tar.gz.rejected` with the reason written to `bluealsa.tar.gz.log`.
+3. Safely eject the USB drive and exit USB Mass Storage (or boot the Walkman if copied from boot-menu UMS).
+4. For security, drop-in files are **never** silently installed on boot. Once the player detects `musicOS/addons/bluealsa.tar.gz`, a confirmation dialog pops up on the main screen asking whether to **Install** or **Cancel & Delete**:
+   - Choosing **Install** runs `S41bluealsa apply-install`, which validates archive safety (≤ 8 MiB, no symlinks or path traversal) and `BUILDROOT_VERSION` ABI compatibility, atomically installs it into `/opt3/musicOS/addons/bluealsa/`, renames the file to `bluealsa.tar.gz.installed`, and restarts `bluealsa` immediately (no reboot required). If validation fails, the file is renamed to `bluealsa.tar.gz.rejected` with the reason written to `bluealsa.tar.gz.log`.
+   - Choosing **Cancel & Delete** aborts without installing and deletes `bluealsa.tar.gz`.
+
+<div class="shot-row">
+  <figure>
+    <img src="/images/bt-addon-install.png" alt="On-device confirmation modal for installing bluealsa.tar.gz" />
+    <figcaption>Install confirmation modal shown when <code>musicOS/addons/bluealsa.tar.gz</code> is detected.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/bt-addon-remove.png" alt="On-device confirmation modal for removing the Bluetooth codec addon" />
+    <figcaption>Uninstall confirmation modal shown when <code>musicOS/addons/bluealsa.remove</code> is detected.</figcaption>
+  </figure>
+</div>
 
 #### Method B: Direct SSH Install (Immediate, no reboot)
 
@@ -95,5 +108,5 @@ ssh root@<walkman-ip> \
 - **Verify on device**: open **`Settings → About → Bluetooth Codecs`**. It displays `Built-in`, `Addon` (along with the active codec list), or `Fallback`. Opening `Settings → Bluetooth → A2DP Codec` will immediately reflect the newly enabled codecs.
 - **Survives A/B OTA updates**: addons live on `/opt3/musicOS/addons/bluealsa/` outside the read-only A/B rootfs slots, so normal rootfs upgrades keep them active automatically. If a future update bumps Buildroot's ABI version or an addon fails to start, `S41bluealsa` automatically falls back to built-in `bluealsa` (`SBC` + `LDAC` TX) so Bluetooth never breaks—just rebuild the addon against the new base image.
 - **Uninstall**:
-  - Without SSH: create an empty file `musicOS/addons/bluealsa.remove` on internal storage and reboot.
+  - Without SSH: create an empty file `musicOS/addons/bluealsa.remove` on internal storage; after exiting USB Mass Storage (or booting), confirm **Uninstall** on the on-device confirmation dialog (or tap **Cancel & Delete** to remove the flag without uninstalling).
   - Over SSH: `rm -rf /opt3/musicOS/addons/bluealsa && /etc/init.d/S41bluealsa restart`.

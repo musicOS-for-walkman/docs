@@ -79,8 +79,21 @@ cd musicOS
    ```text
    musicOS/addons/bluealsa.tar.gz
    ```
-3. 安全弹出磁盘并**重启**设备。
-4. 开机时 `S41bluealsa` 会校验压缩包安全性（体积 ≤ 8 MiB、禁止路径穿越与越界符号链接）以及 `BUILDROOT_VERSION` ABI 版本，通过后原子安装到 `/opt3/musicOS/addons/bluealsa/`，并将原文件重命名为 `bluealsa.tar.gz.installed`。若校验失败，原文件会被重命名为 `bluealsa.tar.gz.rejected`，失败原因记录在同目录 `bluealsa.tar.gz.log` 中。
+3. 安全弹出磁盘并退出 USB 大容量存储（若在开机菜单 UMS 模式下拷入，则正常开机进入 musicOS）。
+4. 出于安全考虑，设备**不会**在开机时静默安装扩展包。主界面检测到 `musicOS/addons/bluealsa.tar.gz` 后会弹出确认框，询问**继续安装**或**取消并删除**：
+   - 选择**继续安装**后，设备会调用 `S41bluealsa apply-install` 校验压缩包安全性（体积 ≤ 8 MiB、禁止符号链接与路径穿越）及 `BUILDROOT_VERSION` ABI 版本，通过后原子安装到 `/opt3/musicOS/addons/bluealsa/`、将原文件重命名为 `bluealsa.tar.gz.installed` 并立即重启 `bluealsa` 生效（无需重启设备）。若校验失败，原文件会被重命名为 `bluealsa.tar.gz.rejected`，失败原因记录在同目录 `bluealsa.tar.gz.log` 中。
+   - 选择**取消并删除**则中止安装并删除该 `bluealsa.tar.gz` 文件。
+
+<div class="shot-row">
+  <figure>
+    <img src="/images/bt-addon-install-zh.png" alt="蓝牙编解码扩展包安装确认弹窗" />
+    <figcaption>检测到 <code>musicOS/addons/bluealsa.tar.gz</code> 时在主界面弹出的安装确认框。</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/bt-addon-remove-zh.png" alt="蓝牙编解码扩展包卸载确认弹窗" />
+    <figcaption>检测到 <code>musicOS/addons/bluealsa.remove</code> 时在主界面弹出的卸载确认框。</figcaption>
+  </figure>
+</div>
 
 #### 方式 B：通过 SSH 直接安装（立即生效，无需重启）
 
@@ -95,5 +108,5 @@ ssh root@<walkman-ip> \
 - **机内查看状态**：前往 **`设置 → 关于本机 → 蓝牙编解码器`**，可查看当前处于「内置」、「扩展包」（及具体已生效编码列表）或「已回退内置」状态；同时 `设置 → 蓝牙 → 蓝牙编码` 会自动同步显示新增的编码选项。
 - **跨 A/B OTA 升级保留**：扩展包安装在独立可写分区 `/opt3/musicOS/addons/bluealsa/`，常规 rootfs 升级后会自动保留生效。若未来某次升级更新了 Buildroot ABI 版本或扩展包启动异常，`S41bluealsa` 会自动安全回退到内置 `bluealsa`（`SBC` + `LDAC` 发射），蓝牙不会失效；只需基于新版基础镜像重新编译一次扩展包覆盖安装即可。
 - **卸载扩展包**：
-  - 无需 SSH：在内部存储 `musicOS/addons/` 下新建空文件 `bluealsa.remove` 后重启设备。
+  - 无需 SSH：在内部存储 `musicOS/addons/` 下新建空文件 `bluealsa.remove`，退出 USB 大容量存储（或开机进入主界面）后在弹窗中选择**继续卸载**即可立即生效（选择**取消并删除**则会保留扩展包并删除该标记文件）。
   - SSH 方式：`rm -rf /opt3/musicOS/addons/bluealsa && /etc/init.d/S41bluealsa restart`。
