@@ -13,6 +13,7 @@ flowchart TD
     LAUNCHER["musicos-launcher (/etc/musicos/frontends.json)"]
     UI["Active Primary Frontend: musicos-shell · classic · ref · custom UI"]
     DAEMON["musicosd: Audio · SQLite Library · Power · 5-Band EQ · Storage · BT/Wi-Fi"]
+    DSP["musicos-dsp-* (sandboxed UID 3021 DSP provider)"]
     AIRPLAY["musicos-airplayd (on-demand AirPlay 2 Sender)"]
     WEBD["musicos-webd (Rust, unprivileged Web / MCP)"]
     CTL["musicos-ctl (CLI / scripts)"]
@@ -21,6 +22,7 @@ flowchart TD
     UI -->|"Control: /run/musicos/core.sock (NDJSON RPC v2, primary)"| DAEMON
     DAEMON -.->|"Data: MusicosTapShm (RO PCM) + .argb cover cache"| UI
     DAEMON -->|"SOCK_SEQPACKET PCM + control"| AIRPLAY
+    DAEMON -->|"NDJSON + POSIX SHM / SEQPACKET"| DSP
     WEBD -->|"AF_UNIX (role=webd, SO_PEERCRED UID)"| DAEMON
     CTL -->|"AF_UNIX (controller / observer)"| DAEMON
 ```
@@ -112,6 +114,7 @@ Every mutating (`W`) request must carry both an `op_id` and the client's current
 | `library.*` / `artwork.*` | Paginated browsing, playlists, `library.scan` / `rebuild`, `artwork.resolve` | `artwork.ready` |
 | `volume.*` / `loudness.*` / `route.*` / `audio.*` | 0..120 hardware volume, BS.1770 loudness, output route & dual-source mix levels | `volume.changed` |
 | `eq.*` | 5-band hardware PEQ curve, async `eq.apply` / `eq.restore`, per-headphone profiles | `eq.changed` |
+| `dsp.*` | Out-of-process DSP provider control (`dsp.get`, `dsp.set_enabled`, `dsp.select`, `dsp.set_effect`, `dsp.reset`) | `dsp.changed` |
 | `bt.*` / `btsink.*` / `usbdac.*` | Bluetooth TX/RX pairing, codec & LDAC quality, USB DAC toggle & latency | `bt.changed` |
 | `wifi.*` / `airplay.*` / `web.*` | 2.4 GHz Wi-Fi & SSH, AirPlay 2 Sender, `musicos-webd` mode & device confirmation | `wifi.changed`, `airplay.changed`, `web.changed`, `web.confirm` |
 | `power.*` / `frontend.ack` | Panel state, battery telemetry, screen-off/on & suspend-resume ACKs | `power.battery`, `power.screen_off`, `power.screen_on`, `power.suspend_resume` |

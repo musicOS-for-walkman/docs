@@ -50,3 +50,12 @@ By default musicOS bypasses software EQ and programs the **CXD3778GF hardware to
 ## 5. Dual-Source Mixing
 
 When an external input (**USB DAC** or **Bluetooth A2DP Sink**) is active alongside local playback, tapping the status-bar volume or pressing volume keys opens a three-fader mixer overlay for master volume, local playback, and external input.
+
+---
+
+## 6. External Software DSP Providers
+
+musicOS hosts sandboxed out-of-process software DSP providers (such as the built-in `musicos-dsp-reverb`) upstream of the output backend, supporting 1x effects, integer upsampling on wired outputs, and automatic fault fallback. See:
+- [Sound Effects & DSP (User Guide)](../guide/sound-effects-dsp.md)
+- [Audio Pipeline & Routing Architecture](audio-pipeline.md)
+- [Building a DSP Provider](custom-dsp.md)
