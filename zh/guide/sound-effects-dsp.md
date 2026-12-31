@@ -22,6 +22,17 @@ musicOS 内置了通用**外部音频 DSP 插件框架**：音效算法以独立
 
 总开关下方的状态副标题会实时显示当前运行状态，包括活跃采样率与延迟（例如 `处理中 · 44.1 kHz · 0.0 ms`，升频类效果会显示 `44.1 -> 176.4 kHz`）、空闲等待状态，或具体的旁路原因。
 
+<div class="shot-row">
+  <figure>
+    <img src="/images/settings-sound-dsp-zh.png" alt="声音设置页中的音效 / DSP 入口" />
+    <figcaption><code>设置 → 声音</code>：音效 / DSP 入口与高增益、按路由响度均衡同页展示。</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/settings-dsp-zh.png" alt="音效 / DSP 设置页" />
+    <figcaption><code>设置 → 声音 → 音效 / DSP</code>：根据 Stereo Reverb schema 自动生成的开关、预设与滑块控件。</figcaption>
+  </figure>
+</div>
+
 ::: tip 关闭总开关不会丢失参数
 关闭 **启用音效** 会彻底退出 DSP 子进程并恢复直通音频链路，但你之前对各个子效果的开关与参数微调会被完整保留，下次重新打开即刻恢复。
 :::

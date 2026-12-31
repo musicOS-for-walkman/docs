@@ -22,6 +22,17 @@ Both can be used independently or together on wired headphones.
 
 The master row displays live runtime status, including active sample rates (for example `Processing · 44.1 kHz · 0.0 ms`, or `44.1 -> 176.4 kHz` when an upsampling effect is active), idle state, or the exact bypass reason when an effect does not apply to the current stream.
 
+<div class="shot-row">
+  <figure>
+    <img src="/images/settings-sound-dsp.png" alt="Sound settings with Sound Effects / DSP entry" />
+    <figcaption><code>Settings → Sound</code>: DSP entry alongside High Gain and per-route Loudness Normalization.</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/settings-dsp.png" alt="Sound Effects / DSP settings page" />
+    <figcaption><code>Settings → Sound → Sound Effects / DSP</code>: data-driven controls auto-generated from the Stereo Reverb schema.</figcaption>
+  </figure>
+</div>
+
 ::: tip Preserving Per-Effect Choices
 Turning **Enable Sound Effects** off stops the DSP process completely and restores an unmodified playback path, while remembering which individual effects and parameter values you configured for the next time you turn it back on.
 :::
