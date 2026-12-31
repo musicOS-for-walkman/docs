@@ -69,6 +69,23 @@ BUILDROOT_VERSION=2026.02.3
 }
 ```
 
+### Drop-in Distribution Archive (`dsp-<provider_id>.tar.gz`)
+
+For end-user installation without SSH or ADB, package the directory above as a standard gzip tar archive named **`dsp-<provider_id>.tar.gz`** (≤ **8 MiB**, `<provider_id>` matching `^[a-z0-9][a-z0-9_-]{0,31}$`):
+
+```bash
+chmod 0755 stage stage/bin stage/bin/my-dsp
+chmod 0644 stage/manifest.env stage/provider.json
+tar --owner=0 --group=0 -cf - -C stage . | gzip -9 -n > dsp-my-dsp.tar.gz
+```
+
+`musicos-dsp-addon` accepts either a top-level `manifest.env` or a single `<provider_id>/` wrapper directory, and enforces:
+- BusyBox-compatible gzip tar (`gzip -t` + `gzip -dc | tar`), size `1..8388608` bytes.
+- Only regular files, directories, and in-tree relative symlinks (no device nodes, FIFOs, absolute paths, or `..` traversal).
+- `ADDON_SCHEMA=1`, `ADDON_KIND=dsp`, `PROVIDER_ID` matching the filename `<provider_id>`, and `ABI_MODE=buildroot` (matching `BUILDROOT_VERSION` in `/etc/musicos-release`) or `ABI_MODE=standalone`.
+- `provider.json` `exec` pointing to a regular, executable, non-symlink, non-world-writable file inside the add-on directory.
+- Automatic `+x` traverse permissions on `/opt3/musicOS`, `/opt3/musicOS/addons`, and `/opt3/musicOS/addons/dsp` so the unprivileged `musicos-dsp` user (`3021:3021`) can execute the binary even on devices where `/opt3/musicOS` is `0700`.
+
 ::: warning Process Isolation & Runtime Limits on Device
 `musicosd` launches every provider as an **isolated, unprivileged process** with:
 - Dedicated user **`musicos-dsp` (UID/GID `3021`)** and **zero supplementary groups** — blocking `AF_INET` sockets, `/dev/snd/*` ALSA devices, and `/run/musicos/core.sock`.
@@ -221,13 +238,21 @@ make -C player dsp-bench
 `dsp-bench` measures an isolated single-stream loop without concurrent FLAC decoding, LVGL/GLES2 UI rendering, cover thumbnailing, or Wi-Fi/Bluetooth interrupts. Always verify your provider under live playback on real hardware with `musicosd` active.
 :::
 
-### Deploying & Verifying on Device
-1. Cross-compile with the Buildroot toolchain (`out/musicos-wm1a/host/bin/arm-buildroot-linux-gnueabihf-gcc`).
-2. Copy the add-on folder to `/opt3/musicOS/addons/dsp/<provider_id>/` with `chown -R root:root` and `chmod 0755` on the executable.
-3. Restart `musicosd` (or reboot) and verify over SSH:
+### Deploying, Uninstalling & Verifying on Device
+
+1. Cross-compile with the Buildroot toolchain (`out/musicos/host/bin/arm-buildroot-linux-gnueabihf-gcc` for ZX300A or `out/musicos-wm1a/host/bin/arm-buildroot-linux-gnueabihf-gcc` for WM1A).
+2. **Option A — Drop-in package (recommended)**:
+   - Pack `dsp-<provider_id>.tar.gz` as shown in Section 1 and copy it to `/contents/musicOS/addons/` (`musicOS/addons/` over USB Mass Storage).
+   - Confirm the on-device installation modal — `musicosd` installs it atomically into `/opt3/musicOS/addons/dsp/<provider_id>/` and hot-reloads the provider list immediately without restarting `musicosd`.
+   - To uninstall later, either use **`Settings → Sound → Sound Effects / DSP → Uninstall Add-on`** on the device, or drop an empty `/contents/musicOS/addons/dsp-<provider_id>.remove` file and confirm on screen.
+3. **Option B — Direct SSH/ADB deploy (fast developer iteration)**:
+   - Copy the add-on folder to `/opt3/musicOS/addons/dsp/<provider_id>/` with `chown -R root:root` and `chmod 0755` on the executable.
+   - Ensure `/opt3/musicOS`, `/opt3/musicOS/addons`, and `/opt3/musicOS/addons/dsp` have traverse permission (`chmod a+x`) so the unprivileged `musicos-dsp` user (`3021`) can reach the executable.
+   - Restart `musicosd` (or reboot).
+4. Verify over SSH or ADB:
    ```sh
    musicos-ctl dsp.get
    musicos-ctl dsp.select '{"provider_id":"my-dsp"}'
    musicos-ctl dsp.set_enabled '{"enabled":true}'
    ```
-   Once `dsp.get` reports `"probed": true`, your provider and all its parameters appear automatically in **`Settings → Sound → Sound Effects / DSP`** and the **Web UI**.
+   Once `dsp.get` reports `"probed": true`, your provider and all its parameters appear automatically in **`Settings → Sound → Sound Effects / DSP`** and the **Web UI**. To support opt-in Phase 3b routes (`mix`, `usbdac`, `btsink`), include them in each effect's `supported_routes` array (1x same-rate only).

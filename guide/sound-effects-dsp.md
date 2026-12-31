@@ -39,12 +39,14 @@ Turning **Enable Sound Effects** off stops the DSP provider process completely a
 
 ---
 
-## Controlling DSP from the Web Console
+## Controlling DSP from the Web Console & MCP
 
 When the Web UI (`musicos-webd`) is enabled, open the **Settings** page in your browser to find the **Sound Effects / DSP** card:
 
-- Toggle the master switch, switch providers, enable/disable individual effects, adjust sliders/switches/dropdowns, or reset defaults in real time.
+- Toggle the master switch, switch providers, enable/disable individual effects, adjust sliders/switches/dropdowns, toggle **Additional Audio Routes**, or reset defaults in real time.
 - Changes made in the Web UI sync immediately to the Walkman screen (and vice versa) via `musicosd` events.
+- MCP clients with `read` / `write` or `control` scopes can also inspect and configure DSP via `get_dsp` and `set_dsp`.
+- Installing or uninstalling third-party DSP add-ons is **not** exposed over HTTP or MCP — it is strictly restricted to on-device confirmation.
 
 ---
 
@@ -72,9 +74,9 @@ Not every playback route supports every DSP feature. Each provider declares whic
 | **3.5 mm / 4.4 mm Headphones (`wired`)** | **Yes** | Supports 1x processing and integer upsampling (`2x` / `4x`, up to 192 kHz); requests 32-bit ALSA output while active (falling back if the hardware/rate rejects 32-bit) |
 | **Bluetooth Transmitter (`bt`, A2DP Source)** | **Yes** (if effect supports `bt`) | Runs at the negotiated A2DP codec rate (`1x` only; upsampling is disabled on Bluetooth). Effects marked wired-only show **Headphone jacks only** |
 | **AirPlay 2 Sender (`airplay`)** | **Yes** (if effect supports `airplay`) | Runs at `44.1 kHz` (`1x` only; upsampling is disabled on AirPlay). Effects marked wired-only show **Headphone jacks only** |
-| **USB DAC Mode** | Bypassed | Independent UAC capture path; DSP is not inserted in Phase 1 |
-| **Bluetooth Receiver (A2DP Sink)** | Bypassed | Independent receiver path; DSP is not inserted in Phase 1 |
-| **Dual-Source Mix Mode** | Bypassed (`Bypassed in mix mode`) | Keeps mixed multi-source timing and fader summing deterministic |
+| **USB DAC Mode (`usbdac`)** | **Opt-in** (default off) | Bypassed by default (`Headphone jacks only`). Enable **Exclusive USB DAC** under **Additional Audio Routes** to apply compatible `1x` same-rate effects on the exclusive UAC path |
+| **Bluetooth Receiver (`btsink`, A2DP Sink)** | **Opt-in** (default off) | Bypassed by default (`Headphone jacks only`). Enable **Bluetooth Receiver** under **Additional Audio Routes** to apply compatible `1x` same-rate effects on the exclusive BT Sink path |
+| **Dual-Source Mix Mode (`mix`)** | **Opt-in** (default off) | Bypassed by default (`Bypassed in mix mode`). Enable **Dual-Source Mix** under **Additional Audio Routes** to apply compatible `1x` same-rate effects to the mixed output |
 | **Volume Step Calibration** | Bypassed (`Bypassed during calibration`) | Ensures calibration tones measure the raw hardware DAC curve |
 
 ---
@@ -107,11 +109,38 @@ If you also want an **unprocessed hardware path**, restore the **5-Band PEQ** to
 
 ---
 
-## Process Isolation, Fault Recovery & Third-Party Add-ons
+## Installing & Uninstalling Third-Party DSP Add-ons
+
+External DSP providers can be installed and removed directly on the Walkman without rebuilding the system image.
+
+### Installing a Drop-in Package (USB or File Transfer)
+
+1. Place the provider archive named **`dsp-<provider_id>.tar.gz`** (maximum **8 MiB**) into internal storage at `musicOS/addons/` over USB Mass Storage (on-device path: `/contents/musicOS/addons/dsp-<provider_id>.tar.gz`).
+2. Safely eject USB (or finish transferring via SSH/ADB). `musicosd` checks `/contents/musicOS/addons/` using `lstat()` only and **never** decompresses or executes an unconfirmed archive automatically.
+3. The Walkman wakes the screen and opens an on-device confirmation dialog showing the archive name, file size, and provider ID:
+   - Tap **Install** to validate the archive (`manifest.env`, ABI/Buildroot compatibility, safe paths/symlinks, non-world-writable executable), install atomically into `/opt3/musicOS/addons/dsp/<provider_id>/`, and hot-reload providers immediately (no reboot required). The original archive is renamed to `dsp-<provider_id>.tar.gz.installed`.
+   - Tap **Cancel & Delete** to delete the archive without reading or extracting it.
+   - If validation fails, the archive is renamed to `dsp-<provider_id>.tar.gz.rejected` and the error reason is written to `dsp-<provider_id>.tar.gz.log`.
+
+### Uninstalling a Third-Party Add-on
+
+There are three ways to remove an installed third-party DSP add-on:
+
+1. **Directly in Settings (Recommended)**: Open **`Settings → Sound → Sound Effects / DSP`**, select the installed third-party provider, scroll to the bottom, and tap **Uninstall Add-on**, then confirm in the dialog. Built-in system providers (in `/etc/musicos/dsp.d/`) do not show this button and cannot be deleted here.
+2. **Drop-in Removal Flag**: Place an empty file named **`dsp-<provider_id>.remove`** into `musicOS/addons/` (`/contents/musicOS/addons/`). The Walkman prompts for confirmation; tapping **Uninstall** removes `/opt3/musicOS/addons/dsp/<provider_id>/`, deletes the `.remove` flag, and hot-reloads the provider list (falling back automatically if the removed provider was active).
+3. **Clear All Add-ons**: In **`Settings → Advanced → /opt3 Storage`**, select **Add-ons** to wipe all installed add-ons at once.
+
+::: info On-Device Confirmation Security Boundary
+Both drop-in confirmation (`dsp.addon_decide`) and in-page removal (`dsp.addon_remove`) are restricted to on-device frontends (`primary` / `controller`). The Web UI and MCP tools cannot install or remove native DSP add-ons remotely.
+:::
+
+---
+
+## Process Isolation & Fault Recovery
 
 - **Isolated, unprivileged processes**: Every DSP provider runs as a separate process under the unprivileged user **`musicos-dsp` (UID/GID `3021`)** with **zero supplementary groups** (no `AF_INET` network access, no `/dev/snd/*` ALSA access, no `/run/musicos/core.sock` access), `RLIMIT_NOFILE = 64`, sanitized environment variables, and registry checks rejecting symlinks or world-writable executables. These Linux permission boundaries reduce blast radius, but they are **not** a complete kernel security sandbox (stock Linux 3.10.26 lacks modern seccomp/namespace sandboxing).
 - **Emergency fault recovery (distinct from normal bypass)**: If a running provider crashes or exceeds the **50 ms** hard watchdog deadline, `musicosd` immediately retires that shared-memory session (never reusing it) and falls back to dry passthrough (for `1x` streams) or rate-preserving `libswresample` upsampling (for `2x`/`4x` streams). Fault recovery prioritizes **continuous, safe playback without hanging or crashing**, rather than guaranteeing a completely inaudible transition.
-- **Installing external providers**: Additional add-on providers can be installed under `/opt3/musicOS/addons/dsp/<provider_id>/` with `manifest.env`, `provider.json`, and a non-world-writable executable inside the directory (see [Building a DSP Provider](../musicos/custom-dsp.md)).
+- **Developer packaging format**: See [Building a DSP Provider](../musicos/custom-dsp.md) for the exact `dsp-<provider_id>.tar.gz` archive layout, `manifest.env` fields, and `provider.json` schema.
 
 ::: warning Third-Party Providers Are Native Executables
 External DSP providers are compiled native ARM programs, **not** passive audio preset files. Only install providers from sources you trust.

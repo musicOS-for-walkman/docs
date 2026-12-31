@@ -69,6 +69,23 @@ BUILDROOT_VERSION=2026.02.3
 }
 ```
 
+### Drop-in 分发压缩包（`dsp-<provider_id>.tar.gz`）
+
+若面向最终用户分发（无需 SSH 或 ADB），将上述目录打包为标准 gzip tar 归档 **`dsp-<provider_id>.tar.gz`**（≤ **8 MiB**，`<provider_id>` 需满足 `^[a-z0-9][a-z0-9_-]{0,31}$`）：
+
+```bash
+chmod 0755 stage stage/bin stage/bin/my-dsp
+chmod 0644 stage/manifest.env stage/provider.json
+tar --owner=0 --group=0 -cf - -C stage . | gzip -9 -n > dsp-my-dsp.tar.gz
+```
+
+`musicos-dsp-addon` 兼容根目录直接放 `manifest.env` 或外层包裹单级 `<provider_id>/` 目录两种结构，并强制执行以下校验：
+- 必须是 BusyBox 兼容的 gzip tar（`gzip -t` + `gzip -dc | tar`），文件大小介于 `1..8388608` 字节。
+- 仅允许普通文件、目录与指向目录内部的相对符号链接（拒绝设备节点、FIFO、绝对路径或 `..` 越界路径）。
+- `ADDON_SCHEMA=1`、`ADDON_KIND=dsp`、`PROVIDER_ID` 必须与文件名中的 `<provider_id>` 一致，且满足 `ABI_MODE=buildroot`（`BUILDROOT_VERSION` 匹配 `/etc/musicos-release`）或 `ABI_MODE=standalone`。
+- `provider.json` 的 `exec` 必须指向插件目录内部的普通、可执行、非符号链接、非全局可写文件。
+- 安装脚本会自动为 `/opt3/musicOS`、`/opt3/musicOS/addons` 与 `/opt3/musicOS/addons/dsp` 补齐 `+x` 穿越位，确保低权限用户 `musicos-dsp`（`3021:3021`）在 `/opt3/musicOS` 为 `0700` 的设备上也能正常拉起插件，且不开放目录列举权限。
+
 ::: warning 真机进程隔离与资源限制
 `musicosd` 会以**低权限隔离进程**拉起每个插件：
 - 降权至专用用户 **`musicos-dsp`（UID/GID `3021`）** 且**零附加组** —— 阻断 `AF_INET` 网络套接字、`/dev/snd/*` ALSA 声卡以及 `/run/musicos/core.sock` 访问。
@@ -221,13 +238,21 @@ make -C player dsp-bench
 `dsp-bench` 测的是无并发干扰的独立循环；真实播放时设备还会同时运行 FLAC 解码、LVGL/GLES2 渲染、封面缩放及 Wi-Fi/蓝牙中断，因此务必在真实设备上配合 `musicosd` 实听验证。
 :::
 
-### 部署到 Walkman 并验证
-1. 使用 Buildroot 交叉工具链编译（`out/musicos-wm1a/host/bin/arm-buildroot-linux-gnueabihf-gcc`）。
-2. 将目录复制到 `/opt3/musicOS/addons/dsp/<provider_id>/`，确保 `chown -R root:root` 且可执行文件权限为 `0755`。
-3. 重启 `musicosd`（或重启设备）后通过 SSH 校验：
+### 上机部署、卸载与验证
+
+1. 使用 Buildroot 交叉工具链编译（ZX300A 为 `out/musicos/host/bin/arm-buildroot-linux-gnueabihf-gcc`，WM1A 为 `out/musicos-wm1a/host/bin/arm-buildroot-linux-gnueabihf-gcc`）。
+2. **方式一：Drop-in 安装包（推荐）**：
+   - 按第 1 节打包 `dsp-<provider_id>.tar.gz`，复制到 `/contents/musicOS/addons/`（USB 大容量存储中的 `musicOS/addons/`）。
+   - 在 Walkman 屏幕确认安装弹窗——`musicosd` 会原子安装到 `/opt3/musicOS/addons/dsp/<provider_id>/` 并立即热重载插件列表，无需重启 `musicosd`。
+   - 后续卸载可在设备端 **`设置 → 声音 → 音效 / DSP`** 底部点击 **卸载此插件**，或放入空文件 `/contents/musicOS/addons/dsp-<provider_id>.remove` 并在屏幕确认。
+3. **方式二：SSH / ADB 直接复制（开发快速迭代）**：
+   - 将插件目录复制到 `/opt3/musicOS/addons/dsp/<provider_id>/`，确保 `chown -R root:root` 且可执行文件权限为 `0755`。
+   - 确保 `/opt3/musicOS`、`/opt3/musicOS/addons` 与 `/opt3/musicOS/addons/dsp` 具备穿越权限（`chmod a+x`），否则低权限 `musicos-dsp`（`3021`）无法执行插件。
+   - 重启 `musicosd`（或重启设备）。
+4. 通过 SSH 或 ADB 校验：
    ```sh
    musicos-ctl dsp.get
    musicos-ctl dsp.select '{"provider_id":"my-dsp"}'
    musicos-ctl dsp.set_enabled '{"enabled":true}'
    ```
-   当 `dsp.get` 返回 `"probed": true`，插件及其全部参数就会自动出现在设备端 **`设置 → 声音 → 音效 / DSP`** 与 **Web 管理台**中。
+   当 `dsp.get` 返回 `"probed": true`，插件及其全部参数就会自动出现在设备端 **`设置 → 声音 → 音效 / DSP`** 与 **Web 管理台**中。若效果支持 Phase 3b 可选扩展路由（`mix`、`usbdac`、`btsink`），在对应效果的 `supported_routes` 数组中声明即可（固定 1x 同采样率）。
