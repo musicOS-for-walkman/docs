@@ -17,6 +17,7 @@ const enSidebar = [
     items: [
       { text: 'First Installation', link: '/guide/first-installation' },
       { text: 'Music Library & Playback', link: '/guide/music-library-playback' },
+      { text: 'Sound Effects & DSP', link: '/guide/sound-effects-dsp' },
       { text: 'Bluetooth Pairing', link: '/guide/bluetooth-pairing' },
       { text: 'Wi-Fi & SSH', link: '/guide/wifi-ssh' },
       { text: 'AirPlay', link: '/guide/airplay' },
@@ -53,10 +54,12 @@ const enSidebar = [
     items: [
       { text: 'Building, Flashing & Rollback', link: '/musicos/install' },
       { text: 'Playback, Frontends & Audio', link: '/musicos/playback-audio' },
+      { text: 'Audio Pipeline & Routing', link: '/musicos/audio-pipeline' },
       { text: 'Connectivity & Network', link: '/musicos/connectivity' },
       { text: 'Power & Storage Layout', link: '/musicos/power-storage' },
       { text: 'Architecture & IPC', link: '/musicos/architecture-ipc' },
       { text: 'Building a Custom UI', link: '/musicos/custom-ui' },
+      { text: 'Building a DSP Provider', link: '/musicos/custom-dsp' },
     ],
   },
   {
@@ -83,6 +86,7 @@ const zhSidebar = [
     items: [
       { text: '首次安装指南', link: '/zh/guide/first-installation' },
       { text: '曲库与播放', link: '/zh/guide/music-library-playback' },
+      { text: '音效与 DSP', link: '/zh/guide/sound-effects-dsp' },
       { text: '蓝牙配对与收发', link: '/zh/guide/bluetooth-pairing' },
       { text: 'Wi-Fi 与无线 SSH', link: '/zh/guide/wifi-ssh' },
       { text: 'AirPlay 投送', link: '/zh/guide/airplay' },
@@ -119,10 +123,12 @@ const zhSidebar = [
     items: [
       { text: '构建、刷槽与回滚', link: '/zh/musicos/install' },
       { text: '播放、前端与硬件音频', link: '/zh/musicos/playback-audio' },
+      { text: '音频路由与信号链', link: '/zh/musicos/audio-pipeline' },
       { text: '连接与网络服务', link: '/zh/musicos/connectivity' },
       { text: '电源管理与存储布局', link: '/zh/musicos/power-storage' },
       { text: '系统架构与前后端通信', link: '/zh/musicos/architecture-ipc' },
       { text: '自制 UI 前端指南', link: '/zh/musicos/custom-ui' },
+      { text: '开发 DSP 音效插件', link: '/zh/musicos/custom-dsp' },
     ],
   },
   {

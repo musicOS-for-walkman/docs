@@ -13,6 +13,7 @@ flowchart TD
     LAUNCHER["musicos-launcher（/etc/musicos/frontends.json）"]
     UI["当前主前端：musicos-shell · classic · ref · 自制 UI"]
     DAEMON["musicosd：音频引擎 · SQLite 曲库 · 电源 · 5 段 EQ · 存储 · 蓝牙/Wi-Fi"]
+    DSP["musicos-dsp-*（低权限 UID 3021 DSP 音效插件）"]
     AIRPLAY["musicos-airplayd（按需 AirPlay 2 发射）"]
     WEBD["musicos-webd（Rust，降权 Web / MCP）"]
     CTL["musicos-ctl（CLI / 脚本）"]
@@ -21,6 +22,7 @@ flowchart TD
     UI -->|"控制面：/run/musicos/core.sock（NDJSON RPC v2，primary）"| DAEMON
     DAEMON -.->|"数据面：MusicosTapShm（只读 PCM）+ .argb 封面缓存"| UI
     DAEMON -->|"SOCK_SEQPACKET PCM + 私有控制"| AIRPLAY
+    DAEMON -->|"NDJSON + POSIX SHM / SEQPACKET"| DSP
     WEBD -->|"AF_UNIX（role=webd，SO_PEERCRED 校验 UID）"| DAEMON
     CTL -->|"AF_UNIX（controller / observer）"| DAEMON
 ```
@@ -112,6 +114,7 @@ flowchart BT
 | `library.*` / `artwork.*` | 分页曲库、歌单、`library.scan` / `rebuild`、`artwork.resolve` | `artwork.ready` |
 | `volume.*` / `loudness.*` / `route.*` / `audio.*` | 0..120 硬件音量、BS.1770 响度、输出路由与双源混音电平 | `volume.changed` |
 | `eq.*` | 硬件 5 段 PEQ 曲线、异步 `eq.apply` / `eq.restore`、按耳机档案管理 | `eq.changed` |
+| `dsp.*` | 外部进程 DSP 插件控制（`dsp.get`、`dsp.set_enabled`、`dsp.select`、`dsp.set_effect`、`dsp.reset`） | `dsp.changed` |
 | `bt.*` / `btsink.*` / `usbdac.*` | 蓝牙收发配对、编码与 LDAC 码率、USB DAC 开关与缓冲延迟 | `bt.changed` |
 | `wifi.*` / `airplay.*` / `web.*` | 2.4 GHz Wi-Fi 与 SSH、AirPlay 2 发射、`musicos-webd` 模式与设备端二次确认 | `wifi.changed`、`airplay.changed`、`web.changed`、`web.confirm` |
 | `power.*` / `frontend.ack` | 面板态、电量遥测、熄屏/亮屏与休眠唤醒 ACK | `power.battery`、`power.screen_off`、`power.screen_on`、`power.suspend_resume` |
