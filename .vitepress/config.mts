@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { fetchDemo } from '../scripts/fetch-demo.mjs'
+import { fetchP8Overlay } from '../scripts/fetch-p8-overlay.mjs'
 
 const enSidebar = [
   {
@@ -47,6 +48,7 @@ const enSidebar = [
     items: [
       { text: 'p8 Initramfs Boot Layer', link: '/bootloader/' },
       { text: 'bootui Menu & UMS Mode', link: '/bootloader/bootui' },
+      { text: 'Online p8 Patcher', link: '/tools/p8-patcher' },
     ],
   },
   {
@@ -116,6 +118,7 @@ const zhSidebar = [
     items: [
       { text: 'p8 initramfs 引导层', link: '/zh/bootloader/' },
       { text: 'bootui 菜单与 UMS 模式', link: '/zh/bootloader/bootui' },
+      { text: '在线 p8 补丁工具', link: '/zh/tools/p8-patcher' },
     ],
   },
   {
@@ -228,5 +231,6 @@ export default withMermaid(defineConfig({
 
   async buildEnd(siteConfig) {
     await fetchDemo(join(siteConfig.outDir, 'demo'))
+    await fetchP8Overlay(join(siteConfig.outDir, 'p8-overlay'))
   },
 }))

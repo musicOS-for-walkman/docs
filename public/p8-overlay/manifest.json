@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "git_rev": "ec291b4",
+  "git_sha": "ec291b43b6f8d9d10a02b4756a45e4b0b282f8a4",
+  "built_at": "2026-12-31T17:22:08Z",
+  "common": [
+    {
+      "src": "common/init",
+      "path": "init",
+      "mode": "0755",
+      "size": 5471,
+      "sha256": "d368265af09937e7e837ad79542dedce4868f5efa2d5677106b5096d6a8aaa7e"
+    },
+    {
+      "src": "common/boot.sh",
+      "path": "boot.sh",
+      "mode": "0755",
+      "size": 12015,
+      "sha256": "ad06ad9c5a3c090ebc156602c3b0cbac81262ba84786aa56447d380e682de628"
+    }
+  ],
+  "devices": {
+    "zx300a": {
+      "name": "Sony NW-ZX300A",
+      "panel_w": 480,
+      "panel_h": 800,
+      "files": [
+        {
+          "src": "zx300a/bootui",
+          "path": "bootui",
+          "mode": "0755",
+          "size": 63032,
+          "sha256": "ca1a1fad82bb9f303cb85412991b552fa5f4129153e5000d255018b54a52270a"
+        },
+        {
+          "src": "zx300a/bootshow",
+          "path": "bootshow",
+          "mode": "0755",
+          "size": 4520,
+          "sha256": "8819da27c33c6b875197f9fe0fc6266f79d57b56733dcbe5e63fe8650a8a5535"
+        }
+      ]
+    },
+    "wm1a": {
+      "name": "Sony NW-WM1A",
+      "panel_w": 480,
+      "panel_h": 854,
+      "files": [
+        {
+          "src": "wm1a/bootui",
+          "path": "bootui",
+          "mode": "0755",
+          "size": 62952,
+          "sha256": "fba2506b652ca5f1d000aefbe6df85c8a176cba70a98a25f843fdaad794059fb"
+        },
+        {
+          "src": "wm1a/bootshow",
+          "path": "bootshow",
+          "mode": "0755",
+          "size": 4520,
+          "sha256": "7da43a2a5ee226147e4d23161e01be84219cbca7e3a0d172f8927e6995236731"
+        }
+      ]
+    }
+  }
+}

@@ -51,8 +51,10 @@ Do not flash anything until `verify.sh` reports **0 problem(s)** and you have sa
 
 This replaces only the `p8` ramdisk so the Walkman boots into the `bootui` menu while leaving Sony's kernel, `/system`, and `/data` intact.
 
-::: tip Local `initrd` Handling Recommended via Coding Agent
-While the musicOS **rootfs** can now be downloaded prebuilt from CI (see Step 4), the **`initrd` (`p8` boot image)** repacks your player's own stock boot assets and still has to be built and flashed locally. Rather than assembling it by hand, we recommend letting a **coding agent** follow the repository scripts to extract your backup's `p8`, build `boot-initramfs-16m.img`, verify checksums, and flash it safely.
+::: tip Browser `p8` Patcher or Coding Agent
+While the musicOS **rootfs** can now be downloaded prebuilt from CI (see Step 4), the **`initrd` (`p8` boot image)** repacks your player's own stock boot assets and cannot be distributed prebuilt:
+- **Fastest option**: Use the **[Online `p8` Boot Image Patcher](../tools/p8-patcher.md)** right in your browser (runs 100% locally — your `bootimg.img` is never uploaded to any server) to generate `boot-initramfs-*-16m.img` without installing `zig` or `cpio`.
+- **CLI / agent option**: Hand the local build scripts below (and flashing/checksum verification) to a **coding agent**.
 :::
 
 ```bash

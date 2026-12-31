@@ -7,7 +7,7 @@ musicOS 的系统主体是一份 **128 MiB 只读 ext4** 镜像，基于固定�
 ::: tip 可直接下载 CI 预构建 Rootfs（`initrd` 仍需本地处理）
 无需在本地完整编译 Buildroot，可直接从 [GitHub Releases](https://github.com/musicOS-for-walkman/musicOS/releases) 或 [GitHub Actions（`rootfs.yml`）](https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml) 下载 CI 构建好的对应机型（`zx300a` / `wm1a`）rootfs 镜像（`rootfs-a/b.ext4.gz` 与 `.sha256`）。
 
-不过，绑定原厂引导资产的 **`initrd`（`p8` 引导镜像）**（以及可选蓝牙 codec 插件）目前仍需在本地自行构建和刷写，建议直接交给 **coding agent** 按仓库脚本跟进处理。
+不过，绑定原厂引导资产的 **`initrd`（`p8` 引导镜像）**（以及可选蓝牙 codec 插件）目前仍需在本地基于自己的原厂备份处理：你可以直接使用 **[在线 `p8` 补丁工具](../tools/p8-patcher.md)**（仅在浏览器本地处理，绝不上传镜像到任何服务器），或交给 **coding agent** 按仓库脚本跟进构建和刷写。
 :::
 
 若选择本地从源码构建，首次构建会自动下载 Buildroot 源码与依赖（校验 SHA-256，磁盘占用约 5–8 GB）并拉取 LVGL 9.6。

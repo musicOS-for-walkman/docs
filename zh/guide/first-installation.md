@@ -51,8 +51,10 @@ flowchart LR
 
 此步只替换 `p8` 的 ramdisk 以获得 `bootui` 启动菜单，保留原厂内核、`/system` 与 `/data`。
 
-::: tip `initrd` 仍需本地处理，建议交给 Coding Agent 跟进
-虽然第四步的 **rootfs 系统镜像**现在可以直接下载 CI 预构建产物，但 **`initrd`（`p8` 引导镜像）** 需要基于你本机备份的原厂 `bootimg.img` 重新解包合成，无法直接分发通用预构建包，目前仍需在本地自行处理。建议直接交给 **coding agent** 按仓库脚本完成原厂资产提取、`initrd` 构建、校验与刷写。
+::: tip 使用浏览器本地补丁工具或交给 Coding Agent
+虽然第四步的 **rootfs 系统镜像**现在可以直接下载 CI 预构建产物，但 **`initrd`（`p8` 引导镜像）** 需要基于你本机备份的原厂 `bootimg.img` 重新解包合成，无法直接分发通用预构建包：
+- **最省事的方式**：直接使用 **[在线 `p8` 引导镜像补丁工具](../tools/p8-patcher.md)**（100% 在浏览器本地内存处理，绝不上传你的固件镜像到任何服务器），无需安装 `zig` 或 `cpio` 即可生成 `boot-initramfs-*-16m.img`。
+- **命令行 / Agent 方式**：也可以直接交给 **coding agent** 按下方仓库脚本完成原厂资产提取、`initrd` 构建、校验与刷写。
 :::
 
 ```bash
