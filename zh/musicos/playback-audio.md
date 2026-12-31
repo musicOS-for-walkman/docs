@@ -55,7 +55,7 @@ musicOS 默认绕过软件 EQ，直接写入 **CXD3778GF 硬件 tone RAM**（5 �
 
 ## 6. 外部软件 DSP 音效引擎
 
-musicOS 支持以独立低权限进程运行软件 DSP 插件（默认内置 `musicos-dsp-reverb`），在输出后端之前处理音频流，支持 1x 音效、有线整数倍升频以及看门狗故障无缝回退。详见：
+musicOS 支持以独立低权限进程运行软件 DSP 插件（默认内置 `musicos-dsp-reverb`），在输出后端之前处理音频流，支持 1x 音效、有线整数倍升频以及看门狗故障回退。详见：
 - [音效与 DSP（使用指南）](../guide/sound-effects-dsp.md)
 - [音频路由与信号链架构](audio-pipeline.md)
 - [开发 DSP 音效插件](custom-dsp.md)

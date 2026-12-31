@@ -13,7 +13,7 @@ flowchart TD
     LAUNCHER["musicos-launcher (/etc/musicos/frontends.json)"]
     UI["Active Primary Frontend: musicos-shell · classic · ref · custom UI"]
     DAEMON["musicosd: Audio · SQLite Library · Power · 5-Band EQ · Storage · BT/Wi-Fi"]
-    DSP["musicos-dsp-* (sandboxed UID 3021 DSP provider)"]
+    DSP["musicos-dsp-* (unprivileged UID 3021 DSP provider)"]
     AIRPLAY["musicos-airplayd (on-demand AirPlay 2 Sender)"]
     WEBD["musicos-webd (Rust, unprivileged Web / MCP)"]
     CTL["musicos-ctl (CLI / scripts)"]

@@ -55,7 +55,7 @@ When an external input (**USB DAC** or **Bluetooth A2DP Sink**) is active alongs
 
 ## 6. External Software DSP Providers
 
-musicOS hosts sandboxed out-of-process software DSP providers (such as the built-in `musicos-dsp-reverb`) upstream of the output backend, supporting 1x effects, integer upsampling on wired outputs, and automatic fault fallback. See:
+musicOS hosts isolated, unprivileged out-of-process software DSP providers (such as the built-in `musicos-dsp-reverb`) upstream of the output backend, supporting 1x effects, integer upsampling on wired outputs, and automatic fault fallback. See:
 - [Sound Effects & DSP (User Guide)](../guide/sound-effects-dsp.md)
 - [Audio Pipeline & Routing Architecture](audio-pipeline.md)
 - [Building a DSP Provider](custom-dsp.md)
