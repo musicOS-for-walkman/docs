@@ -48,7 +48,7 @@ const enSidebar = [
     items: [
       { text: 'p8 Initramfs Boot Layer', link: '/bootloader/' },
       { text: 'bootui Menu & UMS Mode', link: '/bootloader/bootui' },
-      { text: 'Online p8 Patcher', link: '/tools/p8-patcher' },
+      { text: 'Online initrd Patcher', link: '/tools/p8-patcher' },
     ],
   },
   {
@@ -118,7 +118,7 @@ const zhSidebar = [
     items: [
       { text: 'p8 initramfs 引导层', link: '/zh/bootloader/' },
       { text: 'bootui 菜单与 UMS 模式', link: '/zh/bootloader/bootui' },
-      { text: '在线 p8 补丁工具', link: '/zh/tools/p8-patcher' },
+      { text: '在线 initrd 补丁工具', link: '/zh/tools/p8-patcher' },
     ],
   },
   {

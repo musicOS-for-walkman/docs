@@ -60,21 +60,21 @@ const overlayCache = new Map<string, OverlayFileInput[]>()
 const t = computed(() =>
   isZh.value
     ? {
-        privacyTitle: '100% 浏览器本地处理 — 绝不上传你的固件镜像',
+        privacyTitle: '100% 浏览器本地处理 — 绝不上传磁盘镜像到任何服务器',
         privacyBody:
-          '你拖入的 p8 / bootimg.img 仅在当前浏览器内存中完成解包、CPIO 补丁与重打包，不会上传到任何服务器。页面加载完成后甚至可以断开网络离线运行，也欢迎打开浏览器 DevTools → Network 面板核实零上传请求。',
+          '你拖入的 bootimg.img 仅在当前浏览器本地内存中完成解包、补丁与重打包，绝不会上传到任何服务器。页面加载后即可断开网络离线使用，也可以打开浏览器 DevTools → Network 核实零上传请求。',
         step1: '1. 选择 Walkman 机型',
-        step2: '2. 选择或拖入原厂 p8 备份镜像（bootimg.img）',
+        step2: '2. 选择或拖入原厂 initrd 备份镜像（bootimg.img）',
         step3: '3. 本地生成补丁镜像',
-        dropTitle: '点击选择或将 bootimg.img（p8 备份）拖放到此处',
-        dropSub: '支持从全机备份获取的 parts/bootimg.img（≤ 16 MiB），也支持已补丁的旧版 musicOS p8',
-        overlayReady: '开源 Overlay 就绪',
-        overlayLoading: '正在加载开源 initramfs overlay 清单…',
+        dropTitle: '点击选择或将 bootimg.img 拖放到此处',
+        dropSub: '支持从全机备份获取的 parts/bootimg.img（≤ 16 MiB），也支持已补丁的旧版 musicOS initrd',
+        overlayReady: '补丁组件就绪',
+        overlayLoading: '正在加载 initrd 补丁组件清单…',
         stateStock: '纯净原厂 Sony ramdisk',
         stateMusicos: '已含 musicOS 补丁的 ramdisk（将保留 /init.real 幂等更新）',
         modelMismatch:
           '警告：从镜像特征检测到机型疑似为 {detected}，与当前所选机型不一致，请仔细核对后再刷入！',
-        patchBtn: '在浏览器本地生成 p8 补丁镜像',
+        patchBtn: '在浏览器本地生成 initrd 补丁镜像',
         patchingBtn: '正在本地解包、补丁并重打包…',
         download16m: '下载 16 MiB 刷写镜像',
         downloadUnpadded: '下载未补零镜像',
@@ -99,20 +99,20 @@ const t = computed(() =>
     : {
         privacyTitle: '100% Local In-Browser Processing — Zero Server Uploads',
         privacyBody:
-          'Your p8 / bootimg.img disk image is NEVER uploaded to any server. All Android/MTK header parsing, newc CPIO patching, gzip recompression, and 16 MiB repacking run strictly inside your browser memory. After the page loads, you can even go offline and inspect DevTools → Network to confirm zero upload traffic.',
+          'Your bootimg.img disk image is NEVER uploaded to any server. All unpacking, CPIO patching, gzip recompression, and 16 MiB repacking run strictly inside your browser memory. After the page loads, you can even go offline and inspect DevTools → Network to confirm zero upload traffic.',
         step1: '1. Select Walkman Model',
-        step2: '2. Choose or Drop Your Stock p8 Backup (bootimg.img)',
+        step2: '2. Choose or Drop Your Stock initrd Backup (bootimg.img)',
         step3: '3. Patch & Download Locally',
-        dropTitle: 'Click to choose or drag & drop bootimg.img (p8 backup) here',
+        dropTitle: 'Click to choose or drag & drop bootimg.img here',
         dropSub:
-          'Accepts stock parts/bootimg.img (≤ 16 MiB) or an existing musicOS p8 image for idempotent updates',
-        overlayReady: 'Open-source overlay ready',
-        overlayLoading: 'Loading open-source initramfs overlay manifest…',
+          'Accepts stock parts/bootimg.img (≤ 16 MiB) or an existing musicOS initrd image for idempotent updates',
+        overlayReady: 'Patch payload ready',
+        overlayLoading: 'Loading initrd patch payload manifest…',
         stateStock: 'Pristine stock Sony ramdisk',
         stateMusicos: 'Existing musicOS ramdisk (will preserve /init.real idempotently)',
         modelMismatch:
           'Warning: ramdisk signatures look like {detected}, which differs from your selected model. Double-check before flashing!',
-        patchBtn: 'Patch p8 Locally in Browser',
+        patchBtn: 'Patch initrd Locally in Browser',
         patchingBtn: 'Patching & repacking locally…',
         download16m: 'Download 16 MiB Flash Image',
         downloadUnpadded: 'Download Unpadded Image',
@@ -319,7 +319,7 @@ async function copyText(key: string, text: string) {
         <span class="p8-badge-ok">{{ t.overlayReady }}</span>
         <code>git={{ manifest.git_rev }}</code>
         <span class="p8-muted">
-          ({{ manifest.common.length + (manifest.devices[selectedDevice]?.files.length ?? 0) }} open-source files, SHA-256 verified)
+          ({{ manifest.common.length + (manifest.devices[selectedDevice]?.files.length ?? 0) }} {{ isZh ? '个文件，SHA-256 校验' : 'files, SHA-256 verified' }})
         </span>
       </div>
       <div class="p8-error" v-else-if="manifestError">{{ manifestError }}</div>
