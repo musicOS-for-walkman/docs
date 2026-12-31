@@ -6,11 +6,11 @@ musicOS 将软件音效作为**独立的低权限外部进程（DSP Provider）*
 
 本文为开发者上手指南；完整线协议字段与边界约束以 `musicOS` 主仓库的权威定义为准（Protocol v1，由 RFC-0004 引入）：
 
-- **权威协议规范（MIT）**：[`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/dsp-provider-protocol.md)
-- **设计 RFC**：[`docs/rfcs/0004-generic-dsp-providers.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/rfcs/0004-generic-dsp-providers.md)
-- **MIT 线协议头文件**：[`player/shared/wire/include/wire/dsp_shm.h`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/shared/wire/include/wire/dsp_shm.h) 与 [`player/shared/wire/include/wire/dsp_proto.h`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/shared/wire/include/wire/dsp_proto.h)
-- **开源参考实现（MIT）**：[`player/dsp/reverb/`](https://github.com/musicOS-for-walkman/musicOS/tree/feat/rfc-0004-generic-dsp/player/dsp/reverb)（`musicos-dsp-reverb`）
-- **压测与单测工具**：[`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_bench.c)、[`player/tests/dsp_proto_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_proto_test.c)、[`player/tests/dsp_host_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_host_test.c)
+- **权威协议规范（MIT）**：[`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/dsp-provider-protocol.md)
+- **设计 RFC**：[`docs/rfcs/0004-generic-dsp-providers.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/rfcs/0004-generic-dsp-providers.md)
+- **MIT 线协议头文件**：[`player/shared/wire/include/wire/dsp_shm.h`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/shared/wire/include/wire/dsp_shm.h) 与 [`player/shared/wire/include/wire/dsp_proto.h`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/shared/wire/include/wire/dsp_proto.h)
+- **开源参考实现（MIT）**：[`player/dsp/reverb/`](https://github.com/musicOS-for-walkman/musicOS/tree/main/player/dsp/reverb)（`musicos-dsp-reverb`）
+- **压测与单测工具**：[`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_bench.c)、[`player/tests/dsp_proto_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_proto_test.c)、[`player/tests/dsp_host_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_host_test.c)
 
 ::: info 许可边界说明
 - 通用 DSP 线协议规范及配套共享头文件/归档（`wire/dsp_shm.h`、`wire/dsp_proto.h`、`libmusicos_wire.a`）采用 **MIT 许可**。
@@ -111,7 +111,7 @@ sequenceDiagram
 ### 控制面（`AF_UNIX` `SOCK_STREAM`，NDJSON）
 - 需在 `DSP_START_TIMEOUT_MS`（**4000 ms**）内连接到 `--ctrl-sock <path>`。
 - 通过 `wire/dsp_proto.h` 提供的 `dsp_ctrl_recv_line()` / `dsp_ctrl_send_line()` 收发单行 UTF-8 JSON（含 `\n` 不超过 `65536` 字节）。
-- 必须实现 `dsp.hello`（声明效果与参数 schema，前端据此自动渲染 UI）、`dsp.session_open`（经 `SCM_RIGHTS` 接收 `[shm_fd, data_fd]`）、`dsp.set_config`、`dsp.session_reset`、`dsp.session_close`、`dsp.ping` 与 `dsp.shutdown`。完整字段定义见 [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/dsp-provider-protocol.md)。
+- 必须实现 `dsp.hello`（声明效果与参数 schema，前端据此自动渲染 UI）、`dsp.session_open`（经 `SCM_RIGHTS` 接收 `[shm_fd, data_fd]`）、`dsp.set_config`、`dsp.session_reset`、`dsp.session_close`、`dsp.ping` 与 `dsp.shutdown`。完整字段定义见 [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/dsp-provider-protocol.md)。
 
 ### 数据面（无名 POSIX SHM + 锁步 `SOCK_SEQPACKET`）
 为兼容原厂 Linux `3.10.26`（无 `memfd_create`），宿主分配无名 `shm_open()` 共享内存（`MUSICOS_DSP_SHM_TOTAL_BYTES` = **65,600 B**：`64 B` 头部 + `32 KiB` `in_pcm` + `32 KiB` `out_pcm`，单向最高 `4096` 帧立体声），经 `SCM_RIGHTS` 传递 `[shm_fd, data_fd]`。每个会话同一时刻严格只有 1 对 `DspBlockReq` / `DspBlockRsp` 在途，SHM 中禁止放置跨进程互斥锁或 futex。
@@ -120,7 +120,7 @@ sequenceDiagram
 
 ## 3. 最小 1:1 立体声 `S32_LE` C99 示例
 
-下面示例展示了一个显式 **1:1（`rate_ratio == 1`）、立体声、`DSP_FMT_S32_LE`** 的数据面块处理函数，使用 `wire/dsp_shm.h` 与 `wire/dsp_proto.h` 的真实接口，确保每次成功响应都完整写入全部 `req.frames` 帧输出 PCM。包含完整控制面 NDJSON 解析的参考实现请直接阅读 [`player/dsp/reverb/main.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/dsp/reverb/main.c)。
+下面示例展示了一个显式 **1:1（`rate_ratio == 1`）、立体声、`DSP_FMT_S32_LE`** 的数据面块处理函数，使用 `wire/dsp_shm.h` 与 `wire/dsp_proto.h` 的真实接口，确保每次成功响应都完整写入全部 `req.frames` 帧输出 PCM。包含完整控制面 NDJSON 解析的参考实现请直接阅读 [`player/dsp/reverb/main.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/dsp/reverb/main.c)。
 
 ```c
 #include "wire/dsp_proto.h"
@@ -195,7 +195,7 @@ SANITIZE=1 make -C player dsp-proto-test dsp-reverb-test dsp-host-test dsp-sdk-t
 ```
 
 ### 独立基准测试（`dsp-bench`）与 NW-WM1A 实测基线
-编译并运行 [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_bench.c)，测量端到端 SHM/门铃往返 + 格式转换 + DSP 算法耗时：
+编译并运行 [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_bench.c)，测量端到端 SHM/门铃往返 + 格式转换 + DSP 算法耗时：
 ```bash
 make -C player dsp-bench
 ./player/dsp_bench --exec /path/to/your-provider --iters 300
@@ -206,7 +206,7 @@ make -C player dsp-bench
 | 项目 | 实测条件 |
 |---|---|
 | **设备与内核** | Sony NW-WM1A（MT8590 双核 Cortex-A7 @ 1.2 GHz，原厂 Linux `3.10.26`） |
-| **musicOS 版本** | `feat/rfc-0004-generic-dsp`（`88a48fc` / `547a0d8`） |
+| **musicOS 版本** | `main`（`1175a8f`，RFC-0004 Phase 1） |
 | **编译器与参数** | Buildroot `arm-buildroot-linux-gnueabihf-gcc`，`-O3 -march=armv7-a -mfpu=neon-vfpv4 -mfloat-abi=hard` |
 | **流格式与块长** | 交错 `S32_LE`、2 声道、约 `10 ms` 输入块（`441 / 480 / 960 / 1920` 帧）、`300` 次迭代 |
 | **测量范围** | 完整 `host -> SHM -> doorbell -> provider DSP -> doorbell -> host` 往返（含 IPC、格式转换与 DSP 计算） |

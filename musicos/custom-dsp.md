@@ -6,11 +6,11 @@ musicOS hosts software audio effects as **isolated, unprivileged out-of-process 
 
 For normative wire definitions and exact field rules, always treat the `musicOS` repository as the single source of truth (Protocol v1; introduced in RFC-0004):
 
-- **Normative Protocol Specification (MIT)**: [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/dsp-provider-protocol.md)
-- **Design RFC**: [`docs/rfcs/0004-generic-dsp-providers.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/rfcs/0004-generic-dsp-providers.md)
-- **MIT Wire Headers**: [`player/shared/wire/include/wire/dsp_shm.h`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/shared/wire/include/wire/dsp_shm.h) & [`player/shared/wire/include/wire/dsp_proto.h`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/shared/wire/include/wire/dsp_proto.h)
-- **Reference Open-Source Provider (MIT)**: [`player/dsp/reverb/`](https://github.com/musicOS-for-walkman/musicOS/tree/feat/rfc-0004-generic-dsp/player/dsp/reverb) (`musicos-dsp-reverb`)
-- **Benchmark & Test Utilities**: [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_bench.c), [`player/tests/dsp_proto_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_proto_test.c), [`player/tests/dsp_host_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_host_test.c)
+- **Normative Protocol Specification (MIT)**: [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/dsp-provider-protocol.md)
+- **Design RFC**: [`docs/rfcs/0004-generic-dsp-providers.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/rfcs/0004-generic-dsp-providers.md)
+- **MIT Wire Headers**: [`player/shared/wire/include/wire/dsp_shm.h`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/shared/wire/include/wire/dsp_shm.h) & [`player/shared/wire/include/wire/dsp_proto.h`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/shared/wire/include/wire/dsp_proto.h)
+- **Reference Open-Source Provider (MIT)**: [`player/dsp/reverb/`](https://github.com/musicOS-for-walkman/musicOS/tree/main/player/dsp/reverb) (`musicos-dsp-reverb`)
+- **Benchmark & Test Utilities**: [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_bench.c), [`player/tests/dsp_proto_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_proto_test.c), [`player/tests/dsp_host_test.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_host_test.c)
 
 ::: info Licensing Boundary
 - The generic DSP wire protocol specification and shared wire headers/library (`wire/dsp_shm.h`, `wire/dsp_proto.h`, `libmusicos_wire.a`) are **MIT-licensed**.
@@ -111,7 +111,7 @@ sequenceDiagram
 ### Control Plane (`AF_UNIX` `SOCK_STREAM`, NDJSON)
 - Connect to `--ctrl-sock <path>` within `DSP_START_TIMEOUT_MS` (**4000 ms**).
 - Exchange single-line UTF-8 JSON objects (`<= 65536` B including `\n`) using `dsp_ctrl_recv_line()` / `dsp_ctrl_send_line()` from `wire/dsp_proto.h`.
-- Implement `dsp.hello` (effect & parameter schema — frontends auto-generate all UI controls from this reply), `dsp.session_open` (receives `[shm_fd, data_fd]` via `SCM_RIGHTS`), `dsp.set_config`, `dsp.session_reset`, `dsp.session_close`, `dsp.ping`, and `dsp.shutdown`. See [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/docs/dsp-provider-protocol.md) for the complete JSON schemas and limits.
+- Implement `dsp.hello` (effect & parameter schema — frontends auto-generate all UI controls from this reply), `dsp.session_open` (receives `[shm_fd, data_fd]` via `SCM_RIGHTS`), `dsp.set_config`, `dsp.session_reset`, `dsp.session_close`, `dsp.ping`, and `dsp.shutdown`. See [`docs/dsp-provider-protocol.md`](https://github.com/musicOS-for-walkman/musicOS/blob/main/docs/dsp-provider-protocol.md) for the complete JSON schemas and limits.
 
 ### Data Plane (Unlinked POSIX SHM + Lock-Step `SOCK_SEQPACKET`)
 For Linux `3.10.26` compatibility (no `memfd_create`), the host allocates an unlinked `shm_open()` region (`MUSICOS_DSP_SHM_TOTAL_BYTES` = **65,600 B**: `64 B` header + `32 KiB` `in_pcm` + `32 KiB` `out_pcm`, up to `4096` stereo frames per direction) and passes `[shm_fd, data_fd]` via `SCM_RIGHTS`. Strictly one `DspBlockReq` / `DspBlockRsp` pair is in flight per session at a time — no mutexes or futexes in SHM.
@@ -120,7 +120,7 @@ For Linux `3.10.26` compatibility (no `memfd_create`), the host allocates an unl
 
 ## 3. Minimal 1:1 Stereo `S32_LE` C99 Skeleton
 
-The snippet below shows an explicitly **1:1 (`rate_ratio == 1`), stereo, `DSP_FMT_S32_LE`** data-plane block handler using the exact helpers in `wire/dsp_shm.h` and `wire/dsp_proto.h`. Every successful response fully initializes all `req.frames` stereo output frames. For a complete working provider including NDJSON control-plane parsing, see [`player/dsp/reverb/main.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/dsp/reverb/main.c).
+The snippet below shows an explicitly **1:1 (`rate_ratio == 1`), stereo, `DSP_FMT_S32_LE`** data-plane block handler using the exact helpers in `wire/dsp_shm.h` and `wire/dsp_proto.h`. Every successful response fully initializes all `req.frames` stereo output frames. For a complete working provider including NDJSON control-plane parsing, see [`player/dsp/reverb/main.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/dsp/reverb/main.c).
 
 ```c
 #include "wire/dsp_proto.h"
@@ -195,7 +195,7 @@ SANITIZE=1 make -C player dsp-proto-test dsp-reverb-test dsp-host-test dsp-sdk-t
 ```
 
 ### Standalone Benchmark (`dsp-bench`) & NW-WM1A Reference Results
-Build and run [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/feat/rfc-0004-generic-dsp/player/tests/dsp_bench.c) to measure end-to-end SHM/doorbell round-trip + format conversion + DSP compute time:
+Build and run [`player/tests/dsp_bench.c`](https://github.com/musicOS-for-walkman/musicOS/blob/main/player/tests/dsp_bench.c) to measure end-to-end SHM/doorbell round-trip + format conversion + DSP compute time:
 ```bash
 make -C player dsp-bench
 ./player/dsp_bench --exec /path/to/your-provider --iters 300
@@ -206,7 +206,7 @@ make -C player dsp-bench
 | Field | Value |
 |---|---|
 | **Device & Kernel** | Sony NW-WM1A (MT8590 dual-core Cortex-A7 @ 1.2 GHz, stock Linux `3.10.26`) |
-| **musicOS Revision** | `feat/rfc-0004-generic-dsp` (`88a48fc` / `547a0d8`) |
+| **musicOS Revision** | `main` (`1175a8f`, RFC-0004 Phase 1) |
 | **Compiler & Flags** | Buildroot `arm-buildroot-linux-gnueabihf-gcc`, `-O3 -march=armv7-a -mfpu=neon-vfpv4 -mfloat-abi=hard` |
 | **Stream Format & Block** | Interleaved `S32_LE`, 2 channels, ~`10 ms` input blocks (`441 / 480 / 960 / 1920` frames), `300` iterations |
 | **Measured Scope** | Full host→SHM→doorbell→provider DSP→doorbell→host round-trip (IPC + format conversion + DSP compute) |
