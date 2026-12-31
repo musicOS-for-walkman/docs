@@ -14,7 +14,7 @@ flowchart LR
 
 - **支持的机型**：Sony **NW-ZX300A** 或 **NW-WM1A**，电量 **≥ 50%**，初次刷写前先取出 microSD 卡。
 - **可靠的线缆与接口**：状态良好的 WM-Port 数据线，直连电脑主板 USB 口（避免松动延长线或无供电 Hub）。
-- **Linux 主机工具**：`adb`、`python3`、`flash_tool` + `DA.bin`；若从源码构建，另需 `cpio`、`gzip`、`make`、`zig` 及约 8 GB 可用磁盘空间。
+- **Linux 主机工具**：`adb`、`python3`、`flash_tool` + `DA.bin`、`cpio`、`gzip`（若不使用 CI 预构建镜像而是本地从源码完整编译 Buildroot rootfs，另需 `make`、`zig` 及约 8 GB 可用磁盘空间）。
 - **udev 权限**：已为 Sony（`054c`）与 MediaTek（`0e8d`）配置免 root 读写规则（规则原文见[主机环境与工具](../modding/host-setup.md)）。
 
 ---
@@ -51,6 +51,10 @@ flowchart LR
 
 此步只替换 `p8` 的 ramdisk 以获得 `bootui` 启动菜单，保留原厂内核、`/system` 与 `/data`。
 
+::: tip `initrd` 仍需本地处理，建议交给 Coding Agent 跟进
+虽然第四步的 **rootfs 系统镜像**现在可以直接下载 CI 预构建产物，但 **`initrd`（`p8` 引导镜像）** 需要基于你本机备份的原厂 `bootimg.img` 重新解包合成，无法直接分发通用预构建包，目前仍需在本地自行处理。建议直接交给 **coding agent** 按仓库脚本完成原厂资产提取、`initrd` 构建、校验与刷写。
+:::
+
 ```bash
 cd musicOS
 
@@ -81,9 +85,19 @@ flash_tool -n -d DA.bin -a 0x2180000 -l 0x1000000 -R \
 
 ---
 
-## 第四步：构建并将 Rootfs 写入 `p27`
+## 第四步：下载（或构建）并将 Rootfs 写入 `p27`
 
-按机型编译只读 Buildroot 系统镜像：
+### 方式一：直接下载 CI 构建的 Rootfs（推荐）
+
+不必在本地从头编译 Buildroot，可直接下载对应机型（**ZX300A** 或 **WM1A**）的 CI 预构建 rootfs（`rootfs-a.ext4.gz` / `rootfs-b.ext4.gz` 与 `.sha256`）：
+- **[GitHub Releases](https://github.com/musicOS-for-walkman/musicOS/releases)**（正式发布版本）；或
+- **[GitHub Actions（`rootfs.yml`）](https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml)**（最新 CI 构建产物）。
+
+核对 `.sha256` 后解压得到 `rootfs-a.ext4`（或推送 `.gz` 到设备端解压）即可用于下方写槽。注意 CI 目前只提供 rootfs 镜像，第三步的 **`initrd`（`p8`）** 仍需本地处理（也可一并交由 coding agent 自动完成 `initrd` 处理、rootfs 刷槽与校验）。
+
+### 方式二：本地从源码构建 Rootfs
+
+如需自行编译只读 Buildroot 系统镜像：
 
 ```bash
 cd musicOS

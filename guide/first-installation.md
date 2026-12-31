@@ -14,7 +14,7 @@ flowchart LR
 
 - **Supported player**: Sony **NW-ZX300A** or **NW-WM1A**, charged to **≥ 50%**, microSD card removed during initial flashing.
 - **Reliable cable & port**: a firm WM-Port cable plugged directly into a host motherboard USB port (avoid unpowered hubs).
-- **Linux host**: `adb`, `python3`, `flash_tool` + `DA.bin`, plus `cpio`, `gzip`, `make`, `zig`, and ~8 GB free disk space for building from source.
+- **Linux host**: `adb`, `python3`, `flash_tool` + `DA.bin`, `cpio`, `gzip` (plus `make`, `zig`, and ~8 GB free disk space if building the full Buildroot rootfs from source instead of using a CI-built image).
 - **udev permissions**: configured for Sony (`054c`) and MediaTek (`0e8d`) USB IDs (exact rules in [Host Setup & Tools](../modding/host-setup.md)).
 
 ---
@@ -51,6 +51,10 @@ Do not flash anything until `verify.sh` reports **0 problem(s)** and you have sa
 
 This replaces only the `p8` ramdisk so the Walkman boots into the `bootui` menu while leaving Sony's kernel, `/system`, and `/data` intact.
 
+::: tip Local `initrd` Handling Recommended via Coding Agent
+While the musicOS **rootfs** can now be downloaded prebuilt from CI (see Step 4), the **`initrd` (`p8` boot image)** repacks your player's own stock boot assets and still has to be built and flashed locally. Rather than assembling it by hand, we recommend letting a **coding agent** follow the repository scripts to extract your backup's `p8`, build `boot-initramfs-16m.img`, verify checksums, and flash it safely.
+:::
+
 ```bash
 cd musicOS
 
@@ -81,9 +85,19 @@ Power on the device. You should now see the **`musicOS boot menu`**. Because no 
 
 ---
 
-## Step 4 — Build & Install Rootfs to `p27`
+## Step 4 — Download (or Build) & Install Rootfs to `p27`
 
-Build the read-only Buildroot rootfs for your model:
+### Option A — Download a Prebuilt CI Rootfs (Recommended)
+
+You can skip building Buildroot from source by downloading a CI-built rootfs image (`rootfs-a.ext4.gz` / `rootfs-b.ext4.gz` and `.sha256` for **ZX300A** or **WM1A**) directly from:
+- **[GitHub Releases](https://github.com/musicOS-for-walkman/musicOS/releases)** (tagged releases), or
+- **[GitHub Actions (`rootfs.yml`)](https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml)** (latest CI builds).
+
+Verify the downloaded `.sha256` checksum, then decompress `rootfs-a.ext4.gz` (or push `.gz` and decompress on-device) for installation below. Note that CI only publishes the rootfs image — **`initrd` (`p8`)** in Step 3 still has to be handled locally (a coding agent can also automate flashing the downloaded rootfs and verifying checksums).
+
+### Option B — Build the Rootfs from Source
+
+If you prefer to compile the read-only Buildroot rootfs locally for your model:
 
 ```bash
 cd musicOS

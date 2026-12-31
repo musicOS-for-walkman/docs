@@ -2,9 +2,15 @@
 
 musicOS ships as a **128 MiB read-only ext4** rootfs built on pinned **Buildroot 2026.02.3 LTS + glibc**, supporting **independent A/B slot upgrades and instant rollback**.
 
-## 1. Building Rootfs Images
+## 1. Obtaining or Building Rootfs Images
 
-The first build downloads Buildroot sources and dependencies (SHA-256 verified, ~5–8 GB disk space) and fetches LVGL 9.6.
+::: tip Download Prebuilt CI Rootfs (Local `initrd` Still Required)
+You can skip compiling Buildroot locally by downloading a CI-built rootfs (`rootfs-a/b.ext4.gz` and `.sha256` for `zx300a` or `wm1a`) directly from [GitHub Releases](https://github.com/musicOS-for-walkman/musicOS/releases) or [GitHub Actions (`rootfs.yml`)](https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml).
+
+However, building and flashing the device-specific **`initrd` (`p8` boot image)** (and optional Bluetooth codec add-ons) still has to be handled locally from your own stock backup — we recommend handing that workflow to a **coding agent**.
+:::
+
+The first source build downloads Buildroot sources and dependencies (SHA-256 verified, ~5–8 GB disk space) and fetches LVGL 9.6.
 
 ### Full A/B Build
 
