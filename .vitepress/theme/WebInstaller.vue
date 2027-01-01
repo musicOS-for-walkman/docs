@@ -153,6 +153,76 @@ const rebootSent = ref(false)
 const logs = ref<string[]>([])
 const copiedLog = ref(false)
 
+// Wizard navigation state
+type StepId = 1 | 2 | 3 | 4 | 5
+const currentStep = ref<StepId>(1)
+
+const isBusy = computed(
+  () =>
+    connecting.value ||
+    backingUp.value ||
+    readingP8.value ||
+    p8Patching.value ||
+    p8Flashing.value ||
+    downloadingRelease.value ||
+    rootfsInspecting.value ||
+    rootfsFlashing.value ||
+    rebooting.value
+)
+
+const stepDone = computed<Record<StepId, boolean>>(() => ({
+  1: connected.value && Boolean(deviceInfo.value?.isRoot),
+  2: Boolean(backupResult.value) || hasExistingBackupAck.value,
+  3: p8FlashedOk.value || p8Inspect.value?.state === 'musicos',
+  4: rootfsFlashedOk.value || Boolean(deviceInfo.value?.slotASize || deviceInfo.value?.slotBSize),
+  5: rebootSent.value,
+}))
+
+const wizardSteps = computed(() => [
+  {
+    id: 1 as StepId,
+    short: isZh.value ? '连接设备' : 'Connect',
+    done: stepDone.value[1],
+  },
+  {
+    id: 2 as StepId,
+    short: isZh.value ? '备份固件' : 'Backup',
+    done: stepDone.value[2],
+  },
+  {
+    id: 3 as StepId,
+    short: isZh.value ? '引导补丁' : 'initrd (p8)',
+    done: stepDone.value[3],
+  },
+  {
+    id: 4 as StepId,
+    short: isZh.value ? '写入系统' : 'Rootfs',
+    done: stepDone.value[4],
+  },
+  {
+    id: 5 as StepId,
+    short: isZh.value ? '重启完成' : 'Reboot',
+    done: stepDone.value[5],
+  },
+])
+
+const stepperFillPct = computed(() => ((currentStep.value - 1) / 4) * 100)
+
+function goToStep(step: StepId) {
+  if (isBusy.value) return
+  currentStep.value = step
+}
+
+function prevStep() {
+  if (isBusy.value || currentStep.value <= 1) return
+  currentStep.value = (currentStep.value - 1) as StepId
+}
+
+function nextStep() {
+  if (isBusy.value || currentStep.value >= 5) return
+  currentStep.value = (currentStep.value + 1) as StepId
+}
+
 function addLog(msg: string) {
   const ts = new Date().toTimeString().slice(0, 8)
   logs.value.push(`[${ts}] ${msg}`)
@@ -945,20 +1015,38 @@ async function copyLogs() {
 
 <template>
   <div class="wi-root">
-    <!-- Privacy & Capability Banner -->
-    <div class="wi-privacy">
-      <div class="wi-privacy-title">🔒 {{ t.privacyTitle }}</div>
-      <p class="wi-privacy-body">{{ t.privacyBody }}</p>
+    <!-- Compact Top Status & Capability Strip -->
+    <div class="wi-topbar">
+      <div class="wi-topbar-left">
+        <span class="wi-local-tag">
+          🔒 {{ isZh ? '100% 本地 WebUSB 处理 · 绝不上传镜像' : '100% Local WebUSB · Zero Uploads' }}
+        </span>
+        <span v-if="connected && deviceInfo" class="wi-pill" :class="deviceInfo.isRoot ? 'ok' : 'warn'">
+          {{ deviceInfo.modelLabel }} · {{ deviceInfo.env }} · uid={{ deviceInfo.uid }}
+        </span>
+        <span v-else class="wi-pill neutral">
+          {{ isZh ? '未连接设备' : 'Not Connected' }}
+        </span>
+      </div>
       <div class="wi-caps">
         <span class="wi-pill" :class="webUsbOk ? 'ok' : 'bad'">
-          {{ t.capWebUsb }}: {{ webUsbOk ? t.supported : t.unsupported }}
+          {{ t.capWebUsb }} {{ webUsbOk ? '✓' : '✗' }}
         </span>
         <span class="wi-pill" :class="fsAccessOk ? 'ok' : 'warn'">
-          {{ t.capFs }}: {{ fsAccessOk ? t.supported : t.unsupported }}
+          {{ t.capFs }} {{ fsAccessOk ? '✓' : '—' }}
         </span>
         <span class="wi-pill" :class="secureContextOk ? 'ok' : 'bad'">
-          {{ t.capHttps }}: {{ secureContextOk ? t.supported : t.unsupported }}
+          {{ t.capHttps }} {{ secureContextOk ? '✓' : '✗' }}
         </span>
+        <button
+          v-if="connected"
+          type="button"
+          class="wi-btn secondary xs"
+          :disabled="isBusy"
+          @click="disconnectDevice"
+        >
+          {{ t.disconnectBtn }}
+        </button>
       </div>
     </div>
 
@@ -966,656 +1054,748 @@ async function copyLogs() {
       {{ t.browserWarn }}
     </div>
 
-    <!-- Prerequisites Collapsible Drawer -->
-    <details class="wi-prep">
-      <summary>{{ t.prepSummary }}</summary>
-      <div class="wi-prep-body" v-if="isZh">
-        <ol>
-          <li>
-            <strong>在 Walkman 上进入 Root ADB</strong>（无需电脑工具）：在原厂系统打开
-            <strong>设置 → 设备信息（Unit Information）</strong>，拨开侧面 <strong>HOLD</strong>，按顺序按
-            <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>，再关闭
-            <strong>HOLD</strong> 即可自动重启进入带 Root ADB 的 <code>diag</code> 模式（完整图文见
-            <a href="/zh/modding/enable-adb">激活 Root ADB</a>）。如设备已安装 musicOS，直接插线即可。
-          </li>
-          <li>
-            <strong>释放本机 ADB 占用</strong>：WebUSB 需要独占 ADB USB 接口。如果电脑运行过 <code>adb</code>，请先执行
-            <code>adb kill-server</code>。
-          </li>
-          <li>
-            <strong>系统 USB 权限</strong>：
-            <ul>
-              <li><strong>Linux</strong>：为 Sony（<code>054c</code>）添加 udev 规则（见 <a href="/zh/modding/host-setup">主机环境与工具</a>）后重新插拔。</li>
-              <li><strong>Windows</strong>：如系统未绑定 WinUSB 驱动，使用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> 为 <code>ADB Interface</code> 安装 <code>WinUSB</code>。</li>
-              <li><strong>macOS</strong>：执行 <code>adb kill-server</code> 后即插即用。</li>
-            </ul>
-          </li>
-        </ol>
+    <!-- Wizard Stepper Progress Bar -->
+    <nav class="wi-stepper" :aria-label="isZh ? '安装向导步骤' : 'Installation Wizard Steps'">
+      <div class="wi-stepper-track">
+        <div class="wi-stepper-fill" :style="{ width: `${stepperFillPct}%` }" />
       </div>
-      <div class="wi-prep-body" v-else>
-        <ol>
-          <li>
-            <strong>Enable Root ADB on the Walkman</strong> (no PC tools needed): in stock Sony OS open
-            <strong>Settings → Other → Unit Information</strong>, switch physical <strong>HOLD ON</strong>, press
-            <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>, then switch
-            <strong>HOLD OFF</strong> to reboot into built-in <code>diag</code> mode with Root ADB (screenshots in
-            <a href="/modding/enable-adb">Enabling Root ADB</a>). If already running musicOS, simply plug in USB.
-          </li>
-          <li>
-            <strong>Release local ADB daemon</strong>: WebUSB needs exclusive access to the ADB USB interface. If you previously ran <code>adb</code>, stop it with <code>adb kill-server</code>.
-          </li>
-          <li>
-            <strong>OS USB permissions</strong>:
-            <ul>
-              <li><strong>Linux</strong>: add a udev rule for Sony (<code>054c</code>, see <a href="/modding/host-setup">Host Setup &amp; Tools</a>) and replug.</li>
-              <li><strong>Windows</strong>: if WebUSB reports permission/driver failure, bind <code>WinUSB</code> to <code>ADB Interface</code> via <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>.</li>
-              <li><strong>macOS</strong>: works out of the box once <code>adb kill-server</code> is run.</li>
-            </ul>
-          </li>
-        </ol>
-      </div>
-    </details>
-
-    <!-- STEP 1: CONNECT -->
-    <section class="wi-card" :class="{ 'wi-card-done': connected && deviceInfo?.isRoot }">
-      <div class="wi-step-header">
-        <div class="wi-step-title">{{ t.step1Title }}</div>
-        <span v-if="connected && deviceInfo?.isRoot" class="wi-badge ok">
-          {{ isZh ? '已连接（Root）' : 'Connected (Root)' }}
-        </span>
-        <span v-else-if="connected" class="wi-badge warn">
-          {{ isZh ? '非 Root' : 'Non-Root' }}
-        </span>
-      </div>
-
-      <div class="wi-btn-row">
-        <button
-          v-if="!connected"
-          type="button"
-          class="wi-btn primary"
-          :disabled="!webUsbOk || !secureContextOk || connecting"
-          @click="connectDevice"
-        >
-          {{ connecting ? t.connectingBtn : t.connectBtn }}
-        </button>
-        <template v-else>
-          <button type="button" class="wi-btn secondary" :disabled="backingUp || p8Flashing || rootfsFlashing" @click="refreshDeviceInfo">
-            {{ t.refreshBtn }}
+      <ol class="wi-stepper-list">
+        <li v-for="step in wizardSteps" :key="step.id" class="wi-stepper-item">
+          <button
+            type="button"
+            class="wi-step-node"
+            :class="{
+              active: currentStep === step.id,
+              done: step.done && currentStep !== step.id,
+              'active-done': step.done && currentStep === step.id,
+            }"
+            :aria-current="currentStep === step.id ? 'step' : undefined"
+            :disabled="isBusy"
+            @click="goToStep(step.id)"
+          >
+            <span class="wi-step-circle">
+              {{ step.done ? '✓' : step.id }}
+            </span>
+            <span class="wi-step-label">{{ step.short }}</span>
           </button>
-          <button type="button" class="wi-btn secondary" :disabled="backingUp || p8Flashing || rootfsFlashing" @click="disconnectDevice">
-            {{ t.disconnectBtn }}
+        </li>
+      </ol>
+    </nav>
+
+    <!-- ACTIVE STEP PANEL -->
+    <div class="wi-stage">
+      <!-- STEP 1: CONNECT -->
+      <section v-if="currentStep === 1" class="wi-card" :class="{ 'wi-card-done': stepDone[1] }">
+        <div class="wi-step-header">
+          <div class="wi-step-title">{{ t.step1Title }}</div>
+          <span v-if="connected && deviceInfo?.isRoot" class="wi-badge ok">
+            {{ isZh ? '已连接（Root）' : 'Connected (Root)' }}
+          </span>
+          <span v-else-if="connected" class="wi-badge warn">
+            {{ isZh ? '非 Root' : 'Non-Root' }}
+          </span>
+        </div>
+
+        <p class="wi-step-desc">
+          {{
+            isZh
+              ? '将处于原厂 diag 模式或已装 musicOS 的 Walkman 通过 USB 连接电脑，点击下方按钮建立浏览器直连（需先执行 adb kill-server）。'
+              : 'Plug in your Walkman in stock diag mode (or running musicOS) and click below to connect directly over WebUSB (stop any local adb server first).'
+          }}
+        </p>
+
+        <div class="wi-btn-row">
+          <button
+            v-if="!connected"
+            type="button"
+            class="wi-btn primary"
+            :disabled="!webUsbOk || !secureContextOk || connecting"
+            @click="connectDevice"
+          >
+            {{ connecting ? t.connectingBtn : t.connectBtn }}
           </button>
-        </template>
-      </div>
+          <template v-else>
+            <button type="button" class="wi-btn secondary" :disabled="isBusy" @click="refreshDeviceInfo">
+              {{ t.refreshBtn }}
+            </button>
+            <button type="button" class="wi-btn secondary" :disabled="isBusy" @click="disconnectDevice">
+              {{ t.disconnectBtn }}
+            </button>
+          </template>
+        </div>
 
-      <div v-if="connectError" class="wi-error">{{ connectError }}</div>
+        <div v-if="connectError" class="wi-error">{{ connectError }}</div>
 
-      <div v-if="deviceInfo" class="wi-meta-grid">
-        <div>
-          <span class="wi-k">{{ isZh ? '机型' : 'Model' }}</span>
-          <span class="wi-v">{{ deviceInfo.modelLabel }}</span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '当前运行模式' : 'Current Environment' }}</span>
-          <span class="wi-v">
-            <code v-if="deviceInfo.env === 'stock-diag'">Stock Sony (diag)</code>
-            <code v-else-if="deviceInfo.env === 'stock'">Stock Sony</code>
-            <code v-else-if="deviceInfo.env === 'musicos'">musicOS</code>
-            <code v-else>Unknown</code>
-          </span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '序列号' : 'Serial' }}</span>
-          <span class="wi-v"><code>{{ deviceInfo.serial || 'unknown' }}</code></span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '固件 / 版本' : 'Firmware / Release' }}</span>
-          <span class="wi-v"><code>{{ deviceInfo.firmware || '—' }}</code></span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? 'eMMC 容量 / 分区数' : 'eMMC / Partitions' }}</span>
-          <span class="wi-v">
-            <code>{{ formatBytes(deviceInfo.emmcBytes) }}</code> ({{ deviceInfo.partitions.length }})
-          </span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? 'Root ADB 权限' : 'Root ADB' }}</span>
-          <span class="wi-v">
-            <code>uid={{ deviceInfo.uid }}</code>
-            {{ deviceInfo.isRoot ? '✓' : '✗' }}
-          </span>
-        </div>
-        <div class="wi-span-2">
-          <span class="wi-k">{{ isZh ? 'musicOS A/B 槽位状态（p27 /opt3）' : 'musicOS A/B Slots (p27 /opt3)' }}</span>
-          <span class="wi-v wi-slot-summary">
-            <code>Slot A: {{ deviceInfo.slotASize ? formatBytes(deviceInfo.slotASize) : (isZh ? '未安装' : 'empty') }}{{ deviceInfo.activeSlot === 'a' ? ' [ACTIVE]' : '' }}</code>
-            <code>Slot B: {{ deviceInfo.slotBSize ? formatBytes(deviceInfo.slotBSize) : (isZh ? '未安装' : 'empty') }}{{ deviceInfo.activeSlot === 'b' ? ' [ACTIVE]' : '' }}</code>
-            <code>boot.default={{ deviceInfo.bootDefault || '—' }}</code>
-          </span>
-        </div>
-      </div>
-
-      <div v-if="deviceInfo && !deviceInfo.isRoot" class="wi-error">
-        {{
-          isZh
-            ? '当前 ADB 不是 uid=0 (root)，无法读写分区。请按上方指引通过原厂 diag 模式进入 Root ADB。'
-            : 'Current ADB session is not uid=0 (root). Enter stock diag mode as described above to obtain Root ADB.'
-        }}
-      </div>
-
-      <div v-if="deviceInfo && deviceInfo.model === 'unknown'" class="wi-warn">
-        <span>{{ isZh ? '未能自动识别机型，请手动确认：' : 'Could not auto-detect model; select manually:' }}</span>
-        <div class="wi-inline-radios">
-          <label><input type="radio" value="zx300a" v-model="manualModel" /> NW-ZX300A (480×800)</label>
-          <label><input type="radio" value="wm1a" v-model="manualModel" /> NW-WM1A (480×854)</label>
-        </div>
-      </div>
-
-      <div
-        v-if="deviceInfo && deviceInfo.isRoot && deviceInfo.hasAdbEnabler && !deviceInfo.stockAdbPersistent"
-        class="wi-sub-action"
-      >
-        <button
-          type="button"
-          class="wi-btn secondary sm"
-          :disabled="enablingPersistAdb"
-          @click="runAdbEnabler"
-        >
-          {{ t.enablePersistAdb }}
-        </button>
-      </div>
-      <div v-if="persistAdbMsg" class="wi-ok-box">{{ persistAdbMsg }}</div>
-    </section>
-
-    <!-- STEP 2: BACKUP -->
-    <section class="wi-card" :class="{ 'wi-card-done': Boolean(backupResult) }">
-      <div class="wi-step-header">
-        <div class="wi-step-title">{{ t.step2Title }}</div>
-        <span v-if="backupResult" class="wi-badge ok">
-          {{ isZh ? '已校验完成' : 'Verified' }} ({{ formatBytes(backupResult.totalBytes) }})
-        </span>
-      </div>
-
-      <div class="wi-mode-grid">
-        <label class="wi-mode-card" :class="{ active: backupMode === 'full', disabled: !fsAccessOk }">
-          <input type="radio" value="full" v-model="backupMode" :disabled="backingUp || !fsAccessOk" />
+        <div v-if="deviceInfo" class="wi-meta-grid">
           <div>
-            <strong>{{ t.modeFull }}</strong>
-            <p>{{ t.modeFullDesc }}</p>
+            <span class="wi-k">{{ isZh ? '机型' : 'Model' }}</span>
+            <span class="wi-v">{{ deviceInfo.modelLabel }}</span>
           </div>
-        </label>
-        <label class="wi-mode-card" :class="{ active: backupMode === 'essential' }">
-          <input type="radio" value="essential" v-model="backupMode" :disabled="backingUp" />
           <div>
-            <strong>{{ t.modeEssential }}</strong>
-            <p>{{ t.modeEssentialDesc }}</p>
+            <span class="wi-k">{{ isZh ? '当前运行模式' : 'Current Environment' }}</span>
+            <span class="wi-v">
+              <code v-if="deviceInfo.env === 'stock-diag'">Stock Sony (diag)</code>
+              <code v-else-if="deviceInfo.env === 'stock'">Stock Sony</code>
+              <code v-else-if="deviceInfo.env === 'musicos'">musicOS</code>
+              <code v-else>Unknown</code>
+            </span>
           </div>
-        </label>
-      </div>
-
-      <div class="wi-btn-row">
-        <button
-          type="button"
-          class="wi-btn primary"
-          :disabled="!connected || !deviceInfo?.isRoot || backingUp || p8Flashing || rootfsFlashing"
-          @click="startBackup"
-        >
-          {{ fsAccessOk ? t.startBackupBtn : t.startEssentialDlBtn }}
-        </button>
-        <button v-if="backingUp" type="button" class="wi-btn danger" @click="cancelBackup">
-          {{ t.cancelBtn }}
-        </button>
-        <button
-          v-if="backupResult?.inMemoryFiles"
-          type="button"
-          class="wi-btn secondary"
-          @click="downloadEssentialInMemory"
-        >
-          ⬇ {{ isZh ? '下载 bootimg.img 与 manifest.json' : 'Download bootimg.img & manifest.json' }}
-        </button>
-      </div>
-
-      <div v-if="backupProgress" class="wi-progress-wrap">
-        <div class="wi-progress-meta">
-          <span>{{ backupProgress.message }}</span>
-          <span>
-            {{ formatBytes(backupProgress.overallTransferred) }} / {{ formatBytes(backupProgress.overallTotal) }}
-            ({{ backupOverallPct }}%)
-            <template v-if="backupProgress.speedBytesPerSec"> · {{ formatSpeed(backupProgress.speedBytesPerSec) }}</template>
-          </span>
-        </div>
-        <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${backupOverallPct}%` }" /></div>
-
-        <div class="wi-part-list">
-          <div v-for="item in backupProgress.items" :key="item.id" class="wi-part-row">
-            <span class="wi-part-name">{{ item.label }}</span>
-            <span class="wi-part-size">{{ formatBytes(item.expectedBytes) }}</span>
-            <span class="wi-part-status" :class="item.status">
-              <template v-if="item.status === 'ok'">✓ {{ item.md5?.slice(0, 10) }}</template>
-              <template v-else-if="item.status === 'running'">
-                {{ Math.round((item.transferredBytes / Math.max(1, item.expectedBytes)) * 100) }}%
-              </template>
-              <template v-else-if="item.status === 'verifying'">MD5…</template>
-              <template v-else-if="item.status === 'failed'">✗ {{ item.error }}</template>
-              <template v-else>—</template>
+          <div>
+            <span class="wi-k">{{ isZh ? '序列号' : 'Serial' }}</span>
+            <span class="wi-v"><code>{{ deviceInfo.serial || 'unknown' }}</code></span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? '固件 / 版本' : 'Firmware / Release' }}</span>
+            <span class="wi-v"><code>{{ deviceInfo.firmware || '—' }}</code></span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? 'eMMC 容量 / 分区数' : 'eMMC / Partitions' }}</span>
+            <span class="wi-v">
+              <code>{{ formatBytes(deviceInfo.emmcBytes) }}</code> ({{ deviceInfo.partitions.length }})
+            </span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? 'Root ADB 权限' : 'Root ADB' }}</span>
+            <span class="wi-v">
+              <code>uid={{ deviceInfo.uid }}</code>
+              {{ deviceInfo.isRoot ? '✓' : '✗' }}
+            </span>
+          </div>
+          <div class="wi-span-2">
+            <span class="wi-k">{{ isZh ? 'musicOS A/B 槽位状态（p27 /opt3）' : 'musicOS A/B Slots (p27 /opt3)' }}</span>
+            <span class="wi-v wi-slot-summary">
+              <code>Slot A: {{ deviceInfo.slotASize ? formatBytes(deviceInfo.slotASize) : (isZh ? '未安装' : 'empty') }}{{ deviceInfo.activeSlot === 'a' ? ' [ACTIVE]' : '' }}</code>
+              <code>Slot B: {{ deviceInfo.slotBSize ? formatBytes(deviceInfo.slotBSize) : (isZh ? '未安装' : 'empty') }}{{ deviceInfo.activeSlot === 'b' ? ' [ACTIVE]' : '' }}</code>
+              <code>boot.default={{ deviceInfo.bootDefault || '—' }}</code>
             </span>
           </div>
         </div>
-      </div>
 
-      <div v-if="backupError" class="wi-error">{{ backupError }}</div>
-
-      <div v-if="backupResult" class="wi-ok-box">
-        {{
-          isZh
-            ? `备份已完成并逐分区通过设备端 MD5 校验：${backupResult.folderName}。请另存副本到 NAS 或移动硬盘，也可使用 musicOS/tools/recovery/verify.sh 随时复验。`
-            : `Backup completed and MD5-verified against device: ${backupResult.folderName}. Copy it to external storage; you can re-verify anytime with musicOS/tools/recovery/verify.sh.`
-        }}
-      </div>
-
-      <label v-if="!backupResult" class="wi-check-row">
-        <input type="checkbox" v-model="hasExistingBackupAck" />
-        <span>{{ t.skipBackupAck }}</span>
-      </label>
-    </section>
-
-    <!-- STEP 3: PATCH & FLASH P8 INITRD -->
-    <section class="wi-card" :class="{ 'wi-card-done': p8FlashedOk }">
-      <div class="wi-step-header">
-        <div class="wi-step-title">{{ t.step3Title }}</div>
-        <span v-if="p8FlashedOk" class="wi-badge ok">
-          {{ isZh ? '已写入并校验' : 'Flashed & Verified' }}
-        </span>
-      </div>
-
-      <div class="wi-overlay-bar" v-if="overlayManifest">
-        <span class="wi-badge ok">{{ isZh ? 'bootui 补丁组件就绪' : 'bootui overlay ready' }}</span>
-        <code>git={{ overlayManifest.git_rev }}</code>
-        <span class="wi-muted">({{ activeModel.toUpperCase() }} · SHA-256)</span>
-      </div>
-      <div v-else-if="overlayManifestError" class="wi-error">{{ overlayManifestError }}</div>
-
-      <div class="wi-btn-row">
-        <button
-          type="button"
-          class="wi-btn secondary"
-          :disabled="!connected || !deviceInfo?.isRoot || readingP8 || backingUp || p8Flashing"
-          @click="readP8FromDevice"
-        >
+        <div v-if="deviceInfo && !deviceInfo.isRoot" class="wi-error">
           {{
-            readingP8
-              ? `${isZh ? '正在读取 p8' : 'Reading p8'} (${p8ReadPct}%)…`
-              : p8RawBytes
-                ? (isZh ? '重新读取当前 p8' : 'Re-read Current p8')
-                : t.readP8Btn
+            isZh
+              ? '当前 ADB 不是 uid=0 (root)，无法读写分区。请按下方指引通过原厂 diag 模式进入 Root ADB。'
+              : 'Current ADB session is not uid=0 (root). Enter stock diag mode as described below to obtain Root ADB.'
           }}
-        </button>
-        <button
-          type="button"
-          class="wi-btn secondary"
-          :disabled="!p8RawBytes || !overlayManifest || p8Patching || p8Flashing"
-          @click="generatePatchedP8"
-        >
-          {{ p8Patching ? (isZh ? '本地打包中…' : 'Patching locally…') : t.patchP8Btn }}
-        </button>
-        <button
-          v-if="p8RawBytes"
-          type="button"
-          class="wi-btn secondary sm"
-          @click="triggerDownload(p8RawBytes, `bootimg-${activeModel}-stock.img`)"
-        >
-          ⬇ {{ t.dlStockP8 }}
-        </button>
-      </div>
+        </div>
 
-      <div v-if="p8Inspect" class="wi-meta-grid">
-        <div>
-          <span class="wi-k">{{ isZh ? '当前 p8 状态' : 'Current p8 State' }}</span>
-          <span class="wi-v">
-            {{
-              p8Inspect.state === 'stock'
-                ? (isZh ? '纯净原厂 Sony ramdisk' : 'Pristine stock Sony ramdisk')
-                : (isZh ? '已含 musicOS bootui（可幂等更新）' : 'Existing musicOS bootui (idempotent update)')
-            }}
+        <div v-if="deviceInfo && deviceInfo.model === 'unknown'" class="wi-warn">
+          <span>{{ isZh ? '未能自动识别机型，请手动确认：' : 'Could not auto-detect model; select manually:' }}</span>
+          <div class="wi-inline-radios">
+            <label><input type="radio" value="zx300a" v-model="manualModel" /> NW-ZX300A (480×800)</label>
+            <label><input type="radio" value="wm1a" v-model="manualModel" /> NW-WM1A (480×854)</label>
+          </div>
+        </div>
+
+        <div
+          v-if="deviceInfo && deviceInfo.isRoot && deviceInfo.hasAdbEnabler && !deviceInfo.stockAdbPersistent"
+          class="wi-sub-action"
+        >
+          <button
+            type="button"
+            class="wi-btn secondary sm"
+            :disabled="enablingPersistAdb"
+            @click="runAdbEnabler"
+          >
+            {{ t.enablePersistAdb }}
+          </button>
+        </div>
+        <div v-if="persistAdbMsg" class="wi-ok-box">{{ persistAdbMsg }}</div>
+
+        <!-- Prerequisites Drawer tucked inside Step 1 -->
+        <details class="wi-prep" :open="!connected">
+          <summary>{{ t.prepSummary }}</summary>
+          <div class="wi-prep-body" v-if="isZh">
+            <ol>
+              <li>
+                <strong>在 Walkman 上进入 Root ADB</strong>（无需电脑工具）：在原厂系统打开
+                <strong>设置 → 设备信息（Unit Information）</strong>，拨开侧面 <strong>HOLD</strong>，按顺序按
+                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>，再关闭
+                <strong>HOLD</strong> 自动重启进入带 Root ADB 的 <code>diag</code> 模式（完整图文见
+                <a href="/zh/modding/enable-adb">激活 Root ADB</a>）。如已安装 musicOS，直接插线即可。
+              </li>
+              <li>
+                <strong>释放本机 ADB 占用</strong>：如本机跑过 <code>adb</code>，先执行 <code>adb kill-server</code>。
+              </li>
+              <li>
+                <strong>系统 USB 权限</strong>：Linux 添加 Sony <code>054c</code> udev 规则（<a href="/zh/modding/host-setup">配置方法</a>）；Windows 如权限报错用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> 给 <code>ADB Interface</code> 装 <code>WinUSB</code>；macOS 即插即用。
+              </li>
+            </ol>
+          </div>
+          <div class="wi-prep-body" v-else>
+            <ol>
+              <li>
+                <strong>Enable Root ADB on the Walkman</strong> (no PC tools needed): in stock Sony OS open
+                <strong>Settings → Other → Unit Information</strong>, slide <strong>HOLD ON</strong>, press
+                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>, then slide
+                <strong>HOLD OFF</strong> to reboot into built-in <code>diag</code> mode (screenshots in
+                <a href="/modding/enable-adb">Enabling Root ADB</a>). If already running musicOS, just plug in USB.
+              </li>
+              <li>
+                <strong>Release local ADB daemon</strong>: if you ran <code>adb</code> locally, stop it with <code>adb kill-server</code>.
+              </li>
+              <li>
+                <strong>OS USB permissions</strong>: Linux needs a Sony <code>054c</code> udev rule (<a href="/modding/host-setup">Host Setup</a>); Windows users bind <code>WinUSB</code> to <code>ADB Interface</code> with <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>; macOS works out of the box.
+              </li>
+            </ol>
+          </div>
+        </details>
+      </section>
+
+      <!-- STEP 2: BACKUP -->
+      <section v-else-if="currentStep === 2" class="wi-card" :class="{ 'wi-card-done': stepDone[2] }">
+        <div class="wi-step-header">
+          <div class="wi-step-title">{{ t.step2Title }}</div>
+          <span v-if="backupResult" class="wi-badge ok">
+            {{ isZh ? '已校验完成' : 'Verified' }} ({{ formatBytes(backupResult.totalBytes) }})
           </span>
         </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '机型特征 / 页大小' : 'Detected Model / Page' }}</span>
-          <span class="wi-v">{{ p8Inspect.detectedModelHint }} · <code>{{ p8Inspect.pageSize }} B</code></span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '内核大小 / MTK Gap' : 'Kernel / MTK Gap' }}</span>
-          <span class="wi-v"><code>{{ formatBytes(p8Inspect.kernelSize) }}</code> / <code>{{ p8Inspect.gapSize }} B</code></span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? '原 p8 MD5' : 'Source p8 MD5' }}</span>
-          <span class="wi-v"><code class="wi-hash">{{ p8RawMd5 }}</code></span>
-        </div>
-      </div>
 
-      <div v-if="p8ModelMismatch" class="wi-warn">
-        {{
-          isZh
-            ? `警告：p8 镜像特征 (${p8Inspect?.detectedModelHint}) 与所选目标机型 (${activeModel}) 不一致，请先核对机型后再写入！`
-            : `Warning: p8 ramdisk signature (${p8Inspect?.detectedModelHint}) differs from target model (${activeModel}). Verify model before flashing!`
-        }}
-      </div>
+        <div v-if="!connected || !deviceInfo?.isRoot" class="wi-inline-notice">
+          <span>{{ isZh ? '请先在第 1 步连接具备 Root ADB 的 Walkman。' : 'Connect your Walkman with Root ADB in Step 1 first.' }}</span>
+          <button type="button" class="wi-btn secondary xs" @click="goToStep(1)">
+            {{ isZh ? '前往第 1 步' : 'Go to Step 1' }}
+          </button>
+        </div>
 
-      <div v-if="p8PatchResult" class="wi-patch-ready">
-        <div class="wi-meta-grid">
-          <div>
-            <span class="wi-k">{{ isZh ? '生成镜像大小（未补零 / 刷写）' : 'Patched Size (unpadded / flash)' }}</span>
-            <span class="wi-v"><code>{{ formatBytes(p8PatchResult.unpaddedSize) }} / 16.00 MiB</code></span>
-          </div>
-          <div>
-            <span class="wi-k">{{ isZh ? '补丁镜像 MD5' : 'Patched 16 MiB MD5' }}</span>
-            <span class="wi-v"><code class="wi-hash">{{ p8PatchResult.md5Padded16m }}</code></span>
-          </div>
+        <div class="wi-mode-grid">
+          <label class="wi-mode-card" :class="{ active: backupMode === 'full', disabled: !fsAccessOk }">
+            <input type="radio" value="full" v-model="backupMode" :disabled="backingUp || !fsAccessOk" />
+            <div>
+              <strong>{{ t.modeFull }}</strong>
+              <p>{{ t.modeFullDesc }}</p>
+            </div>
+          </label>
+          <label class="wi-mode-card" :class="{ active: backupMode === 'essential' }">
+            <input type="radio" value="essential" v-model="backupMode" :disabled="backingUp" />
+            <div>
+              <strong>{{ t.modeEssential }}</strong>
+              <p>{{ t.modeEssentialDesc }}</p>
+            </div>
+          </label>
         </div>
 
         <div class="wi-btn-row">
           <button
             type="button"
             class="wi-btn primary"
-            :disabled="!canFlashP8"
-            @click="writePatchedP8ToDevice"
+            :disabled="!connected || !deviceInfo?.isRoot || isBusy"
+            @click="startBackup"
           >
-            {{ p8Flashing ? (isZh ? '正在安全写入并回读校验 p8…' : 'Flashing & verifying p8…') : t.flashP8Btn }}
+            {{ fsAccessOk ? t.startBackupBtn : t.startEssentialDlBtn }}
+          </button>
+          <button v-if="backingUp" type="button" class="wi-btn danger" @click="cancelBackup">
+            {{ t.cancelBtn }}
           </button>
           <button
+            v-if="backupResult?.inMemoryFiles"
             type="button"
             class="wi-btn secondary"
-            @click="triggerDownload(p8PatchResult.padded16mImage, `boot-initramfs-${activeModel}-16m.img`)"
+            @click="downloadEssentialInMemory"
           >
-            ⬇ {{ t.dlPatchedP8 }}
+            ⬇ {{ isZh ? '下载 bootimg.img 与 manifest.json' : 'Download bootimg.img & manifest.json' }}
           </button>
         </div>
-        <p v-if="!backupResult && !hasExistingBackupAck" class="wi-muted">
-          {{
-            isZh
-              ? '提示：请先在第二步完成备份（或勾选确认已有校验备份）后再解锁写入 p8。'
-              : 'Tip: Complete Step 2 backup (or check the existing-backup confirmation) to unlock writing p8.'
-          }}
-        </p>
-      </div>
 
-      <div v-if="p8FlashProgress" class="wi-progress-wrap">
-        <div class="wi-progress-meta">
-          <span>{{ p8FlashProgress.message }}</span>
-          <span>{{ p8PushPct }}%</span>
-        </div>
-        <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${p8PushPct}%` }" /></div>
-      </div>
+        <div v-if="backupProgress" class="wi-progress-wrap">
+          <div class="wi-progress-meta">
+            <span>{{ backupProgress.message }}</span>
+            <span>
+              {{ formatBytes(backupProgress.overallTransferred) }} / {{ formatBytes(backupProgress.overallTotal) }}
+              ({{ backupOverallPct }}%)
+              <template v-if="backupProgress.speedBytesPerSec"> · {{ formatSpeed(backupProgress.speedBytesPerSec) }}</template>
+            </span>
+          </div>
+          <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${backupOverallPct}%` }" /></div>
 
-      <div v-if="p8Error" class="wi-error">{{ p8Error }}</div>
-      <div v-if="p8FlashedOk" class="wi-ok-box">
-        {{
-          isZh
-            ? 'p8（bootui initrd）已成功写入 /dev/block/mmcblk0p8 并通过整块回读 MD5 校验！'
-            : 'p8 (bootui initrd) written to /dev/block/mmcblk0p8 and verified via full read-back MD5!'
-        }}
-      </div>
-
-      <details class="wi-sub-details">
-        <summary>{{ t.restoreP8Summary }}</summary>
-        <div class="wi-sub-details-body">
-          <input type="file" accept=".img,.bin,application/octet-stream" @change="onRestoreStockFileChange" />
-          <button
-            type="button"
-            class="wi-btn danger sm"
-            :disabled="!connected || !deviceInfo?.isRoot || !restoreStockFile || p8Flashing"
-            @click="writeStockP8Restore"
-          >
-            {{ t.restoreP8Btn }}
-          </button>
-          <div v-if="restoreStockError" class="wi-error">{{ restoreStockError }}</div>
-          <div v-if="restoreStockOk" class="wi-ok-box">
-            {{ isZh ? '原厂 bootimg.img 已写回 p8 并通过回读 MD5 校验。' : 'Original bootimg.img restored to p8 and verified.' }}
+          <div class="wi-part-list">
+            <div v-for="item in backupProgress.items" :key="item.id" class="wi-part-row">
+              <span class="wi-part-name">{{ item.label }}</span>
+              <span class="wi-part-size">{{ formatBytes(item.expectedBytes) }}</span>
+              <span class="wi-part-status" :class="item.status">
+                <template v-if="item.status === 'ok'">✓ {{ item.md5?.slice(0, 10) }}</template>
+                <template v-else-if="item.status === 'running'">
+                  {{ Math.round((item.transferredBytes / Math.max(1, item.expectedBytes)) * 100) }}%
+                </template>
+                <template v-else-if="item.status === 'verifying'">MD5…</template>
+                <template v-else-if="item.status === 'failed'">✗ {{ item.error }}</template>
+                <template v-else>—</template>
+              </span>
+            </div>
           </div>
         </div>
-      </details>
-    </section>
 
-    <!-- STEP 4: INSTALL ROOTFS -->
-    <section class="wi-card" :class="{ 'wi-card-done': rootfsFlashedOk }">
-      <div class="wi-step-header">
-        <div class="wi-step-title">{{ t.step4Title }}</div>
-        <span v-if="rootfsFlashedOk" class="wi-badge ok">
-          {{ isZh ? `已写入槽位 ${targetSlot.toUpperCase()}` : `Slot ${targetSlot.toUpperCase()} Ready` }}
-        </span>
-      </div>
+        <div v-if="backupError" class="wi-error">{{ backupError }}</div>
 
-      <div class="wi-release-links">
-        <span>{{ isZh ? '获取预构建 Rootfs 镜像：' : 'Get prebuilt rootfs images:' }}</span>
-        <a href="https://github.com/musicOS-for-walkman/musicOS/releases" target="_blank" rel="noopener">GitHub Releases</a>
-        <span>·</span>
-        <a href="https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml" target="_blank" rel="noopener">
-          GitHub Actions (<code>rootfs.yml</code>)
-        </a>
-      </div>
+        <div v-if="backupResult" class="wi-ok-box">
+          {{
+            isZh
+              ? `备份已完成并逐分区通过设备端 MD5 校验：${backupResult.folderName}。请另存副本到 NAS 或移动硬盘，也可使用 musicOS/tools/recovery/verify.sh 随时复验。`
+              : `Backup completed and MD5-verified against device: ${backupResult.folderName}. Copy it to external storage; you can re-verify anytime with musicOS/tools/recovery/verify.sh.`
+          }}
+        </div>
 
-      <!-- Optional Online Release Picker (works when official releases exist on CF Pages) -->
-      <div v-if="onlineReleases.length > 0" class="wi-online-box">
-        <div class="wi-sub-title">{{ t.onlineReleaseTitle }}</div>
+        <label v-if="!backupResult" class="wi-check-row">
+          <input type="checkbox" v-model="hasExistingBackupAck" />
+          <span>{{ t.skipBackupAck }}</span>
+        </label>
+      </section>
+
+      <!-- STEP 3: PATCH & FLASH P8 INITRD -->
+      <section v-else-if="currentStep === 3" class="wi-card" :class="{ 'wi-card-done': stepDone[3] }">
+        <div class="wi-step-header">
+          <div class="wi-step-title">{{ t.step3Title }}</div>
+          <span v-if="p8FlashedOk" class="wi-badge ok">
+            {{ isZh ? '已写入并校验' : 'Flashed & Verified' }}
+          </span>
+        </div>
+
+        <div v-if="!connected || !deviceInfo?.isRoot" class="wi-inline-notice">
+          <span>{{ isZh ? '请先在第 1 步连接具备 Root ADB 的 Walkman。' : 'Connect your Walkman with Root ADB in Step 1 first.' }}</span>
+          <button type="button" class="wi-btn secondary xs" @click="goToStep(1)">
+            {{ isZh ? '前往第 1 步' : 'Go to Step 1' }}
+          </button>
+        </div>
+
+        <div class="wi-overlay-bar" v-if="overlayManifest">
+          <span class="wi-badge ok">{{ isZh ? 'bootui 补丁组件就绪' : 'bootui overlay ready' }}</span>
+          <code>git={{ overlayManifest.git_rev }}</code>
+          <span class="wi-muted">({{ activeModel.toUpperCase() }} · SHA-256)</span>
+        </div>
+        <div v-else-if="overlayManifestError" class="wi-error">{{ overlayManifestError }}</div>
+
         <div class="wi-btn-row">
-          <select v-model="selectedReleaseTag" class="wi-select" :disabled="downloadingRelease">
-            <option v-for="rel in onlineReleases" :key="rel.tag" :value="rel.tag">
-              {{ rel.name }} ({{ rel.tag }})
-            </option>
-          </select>
           <button
             type="button"
             class="wi-btn secondary"
-            :disabled="!matchingReleaseAsset || downloadingRelease || rootfsFlashing"
-            @click="downloadOnlineRelease"
+            :disabled="!connected || !deviceInfo?.isRoot || isBusy"
+            @click="readP8FromDevice"
           >
             {{
-              downloadingRelease
-                ? `${isZh ? '下载中' : 'Downloading'} (${releaseDownloadPct}%)…`
-                : `${t.onlineReleaseBtn} (${activeModel.toUpperCase()})`
+              readingP8
+                ? `${isZh ? '正在读取 p8' : 'Reading p8'} (${p8ReadPct}%)…`
+                : p8RawBytes
+                  ? (isZh ? '重新读取当前 p8' : 'Re-read Current p8')
+                  : t.readP8Btn
+            }}
+          </button>
+          <button
+            type="button"
+            class="wi-btn secondary"
+            :disabled="!p8RawBytes || !overlayManifest || isBusy"
+            @click="generatePatchedP8"
+          >
+            {{ p8Patching ? (isZh ? '本地打包中…' : 'Patching locally…') : t.patchP8Btn }}
+          </button>
+          <button
+            v-if="p8RawBytes"
+            type="button"
+            class="wi-btn secondary sm"
+            @click="triggerDownload(p8RawBytes, `bootimg-${activeModel}-stock.img`)"
+          >
+            ⬇ {{ t.dlStockP8 }}
+          </button>
+        </div>
+
+        <div v-if="p8Inspect" class="wi-meta-grid">
+          <div>
+            <span class="wi-k">{{ isZh ? '当前 p8 状态' : 'Current p8 State' }}</span>
+            <span class="wi-v">
+              {{
+                p8Inspect.state === 'stock'
+                  ? (isZh ? '纯净原厂 Sony ramdisk' : 'Pristine stock Sony ramdisk')
+                  : (isZh ? '已含 musicOS bootui（可幂等更新）' : 'Existing musicOS bootui (idempotent update)')
+              }}
+            </span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? '机型特征 / 页大小' : 'Detected Model / Page' }}</span>
+            <span class="wi-v">{{ p8Inspect.detectedModelHint }} · <code>{{ p8Inspect.pageSize }} B</code></span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? '内核大小 / MTK Gap' : 'Kernel / MTK Gap' }}</span>
+            <span class="wi-v"><code>{{ formatBytes(p8Inspect.kernelSize) }}</code> / <code>{{ p8Inspect.gapSize }} B</code></span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? '原 p8 MD5' : 'Source p8 MD5' }}</span>
+            <span class="wi-v"><code class="wi-hash">{{ p8RawMd5 }}</code></span>
+          </div>
+        </div>
+
+        <div v-if="p8ModelMismatch" class="wi-warn">
+          {{
+            isZh
+              ? `警告：p8 镜像特征 (${p8Inspect?.detectedModelHint}) 与所选目标机型 (${activeModel}) 不一致，请先核对机型后再写入！`
+              : `Warning: p8 ramdisk signature (${p8Inspect?.detectedModelHint}) differs from target model (${activeModel}). Verify model before flashing!`
+          }}
+        </div>
+
+        <div v-if="p8PatchResult" class="wi-patch-ready">
+          <div class="wi-meta-grid">
+            <div>
+              <span class="wi-k">{{ isZh ? '生成镜像大小（未补零 / 刷写）' : 'Patched Size (unpadded / flash)' }}</span>
+              <span class="wi-v"><code>{{ formatBytes(p8PatchResult.unpaddedSize) }} / 16.00 MiB</code></span>
+            </div>
+            <div>
+              <span class="wi-k">{{ isZh ? '补丁镜像 MD5' : 'Patched 16 MiB MD5' }}</span>
+              <span class="wi-v"><code class="wi-hash">{{ p8PatchResult.md5Padded16m }}</code></span>
+            </div>
+          </div>
+
+          <div class="wi-btn-row">
+            <button
+              type="button"
+              class="wi-btn primary"
+              :disabled="!canFlashP8"
+              @click="writePatchedP8ToDevice"
+            >
+              {{ p8Flashing ? (isZh ? '正在安全写入并回读校验 p8…' : 'Flashing & verifying p8…') : t.flashP8Btn }}
+            </button>
+            <button
+              type="button"
+              class="wi-btn secondary"
+              @click="triggerDownload(p8PatchResult.padded16mImage, `boot-initramfs-${activeModel}-16m.img`)"
+            >
+              ⬇ {{ t.dlPatchedP8 }}
+            </button>
+          </div>
+          <div v-if="!backupResult && !hasExistingBackupAck" class="wi-inline-notice">
+            <span>
+              {{
+                isZh
+                  ? '请先在第 2 步完成备份（或勾选确认已有校验备份）后再解锁写入 p8。'
+                  : 'Complete Step 2 backup (or confirm an existing verified backup) to unlock writing p8.'
+              }}
+            </span>
+            <button type="button" class="wi-btn secondary xs" @click="goToStep(2)">
+              {{ isZh ? '回到第 2 步' : 'Go to Step 2' }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="p8FlashProgress" class="wi-progress-wrap">
+          <div class="wi-progress-meta">
+            <span>{{ p8FlashProgress.message }}</span>
+            <span>{{ p8PushPct }}%</span>
+          </div>
+          <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${p8PushPct}%` }" /></div>
+        </div>
+
+        <div v-if="p8Error" class="wi-error">{{ p8Error }}</div>
+        <div v-if="p8FlashedOk" class="wi-ok-box">
+          {{
+            isZh
+              ? 'p8（bootui initrd）已成功写入 /dev/block/mmcblk0p8 并通过整块回读 MD5 校验！'
+              : 'p8 (bootui initrd) written to /dev/block/mmcblk0p8 and verified via full read-back MD5!'
+          }}
+        </div>
+
+        <details class="wi-sub-details">
+          <summary>{{ t.restoreP8Summary }}</summary>
+          <div class="wi-sub-details-body">
+            <input type="file" accept=".img,.bin,application/octet-stream" @change="onRestoreStockFileChange" />
+            <button
+              type="button"
+              class="wi-btn danger sm"
+              :disabled="!connected || !deviceInfo?.isRoot || !restoreStockFile || isBusy"
+              @click="writeStockP8Restore"
+            >
+              {{ t.restoreP8Btn }}
+            </button>
+            <div v-if="restoreStockError" class="wi-error">{{ restoreStockError }}</div>
+            <div v-if="restoreStockOk" class="wi-ok-box">
+              {{ isZh ? '原厂 bootimg.img 已写回 p8 并通过回读 MD5 校验。' : 'Original bootimg.img restored to p8 and verified.' }}
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- STEP 4: INSTALL ROOTFS -->
+      <section v-else-if="currentStep === 4" class="wi-card" :class="{ 'wi-card-done': stepDone[4] }">
+        <div class="wi-step-header">
+          <div class="wi-step-title">{{ t.step4Title }}</div>
+          <span v-if="rootfsFlashedOk" class="wi-badge ok">
+            {{ isZh ? `已写入槽位 ${targetSlot.toUpperCase()}` : `Slot ${targetSlot.toUpperCase()} Ready` }}
+          </span>
+        </div>
+
+        <div v-if="!connected || !deviceInfo?.isRoot" class="wi-inline-notice">
+          <span>{{ isZh ? '请先在第 1 步连接具备 Root ADB 的 Walkman。' : 'Connect your Walkman with Root ADB in Step 1 first.' }}</span>
+          <button type="button" class="wi-btn secondary xs" @click="goToStep(1)">
+            {{ isZh ? '前往第 1 步' : 'Go to Step 1' }}
+          </button>
+        </div>
+
+        <div class="wi-release-links">
+          <span>{{ isZh ? '获取预构建 Rootfs 镜像：' : 'Get prebuilt rootfs images:' }}</span>
+          <a href="https://github.com/musicOS-for-walkman/musicOS/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          <span>·</span>
+          <a href="https://github.com/musicOS-for-walkman/musicOS/actions/workflows/rootfs.yml" target="_blank" rel="noopener">
+            GitHub Actions (<code>rootfs.yml</code>)
+          </a>
+        </div>
+
+        <!-- Optional Online Release Picker (works when official releases exist on CF Pages) -->
+        <div v-if="onlineReleases.length > 0" class="wi-online-box">
+          <div class="wi-sub-title">{{ t.onlineReleaseTitle }}</div>
+          <div class="wi-btn-row">
+            <select v-model="selectedReleaseTag" class="wi-select" :disabled="downloadingRelease">
+              <option v-for="rel in onlineReleases" :key="rel.tag" :value="rel.tag">
+                {{ rel.name }} ({{ rel.tag }})
+              </option>
+            </select>
+            <button
+              type="button"
+              class="wi-btn secondary"
+              :disabled="!matchingReleaseAsset || isBusy"
+              @click="downloadOnlineRelease"
+            >
+              {{
+                downloadingRelease
+                  ? `${isZh ? '下载中' : 'Downloading'} (${releaseDownloadPct}%)…`
+                  : `${t.onlineReleaseBtn} (${activeModel.toUpperCase()})`
+              }}
+            </button>
+          </div>
+          <div v-if="releaseError" class="wi-error">{{ releaseError }}</div>
+        </div>
+        <p v-else-if="!loadingReleases" class="wi-muted">{{ t.noOnlineRelease }}</p>
+
+        <!-- Local Rootfs Dropzone -->
+        <label
+          class="wi-dropzone"
+          :class="{ dragging: rootfsDragging }"
+          @dragover.prevent="rootfsDragging = true"
+          @dragleave.prevent="rootfsDragging = false"
+          @drop.prevent="onRootfsDrop"
+        >
+          <input type="file" multiple accept=".gz,.ext4,.sha256,.txt,application/gzip,application/octet-stream" @change="onRootfsFileChange" />
+          <div class="wi-drop-title">
+            {{
+              rootfsInspecting
+                ? `${isZh ? '正在本地校验 ext4 与计算哈希' : 'Inspecting ext4 & hashing locally'} (${rootfsInspectPct}%)…`
+                : rootfsInfo?.fileName || t.rootfsDropTitle
+            }}
+          </div>
+          <div class="wi-drop-sub">{{ t.rootfsDropSub }}</div>
+        </label>
+
+        <div class="wi-sha-row">
+          <label class="wi-k" for="wi-sha-input">{{ t.shaInputLabel }}</label>
+          <input
+            id="wi-sha-input"
+            v-model="expectedSha256"
+            type="text"
+            class="wi-input"
+            placeholder="64-hex SHA-256..."
+          />
+          <span v-if="sha256CheckState === 'match'" class="wi-badge ok">SHA-256 ✓</span>
+          <span v-else-if="sha256CheckState === 'mismatch'" class="wi-badge bad">SHA-256 ✗</span>
+        </div>
+
+        <div v-if="rootfsInfo" class="wi-meta-grid">
+          <div>
+            <span class="wi-k">{{ isZh ? '压缩 / 解压大小' : 'Archive / Uncompressed' }}</span>
+            <span class="wi-v">
+              <code>{{ formatBytes(rootfsInfo.rawBytes.byteLength) }}</code> →
+              <code>{{ formatBytes(rootfsInfo.uncompressedBytes) }}</code>
+            </span>
+          </div>
+          <div>
+            <span class="wi-k">{{ isZh ? 'ext4 3.10 兼容性检查' : 'ext4 / Linux 3.10 Check' }}</span>
+            <span class="wi-v">
+              <span v-if="rootfsInfo.ext4.valid" class="wi-badge ok">
+                OK (block={{ rootfsInfo.ext4.blockSize }} B)
+              </span>
+              <span v-else class="wi-badge bad">INVALID</span>
+            </span>
+          </div>
+          <div class="wi-span-2">
+            <span class="wi-k">{{ isZh ? '解压后 ext4 MD5（将与设备端核对）' : 'Uncompressed ext4 MD5 (verified on device)' }}</span>
+            <code class="wi-hash">{{ rootfsInfo.uncompressedMd5 }}</code>
+          </div>
+          <div class="wi-span-2">
+            <span class="wi-k">SHA-256</span>
+            <code class="wi-hash">{{ rootfsInfo.rawSha256 }}</code>
+          </div>
+        </div>
+
+        <div v-if="rootfsModelMismatch" class="wi-warn">
+          {{
+            isZh
+              ? `警告：所选 Rootfs 文件名指向 ${rootfsInfo?.filenameModelHint.toUpperCase()}，与当前连接的 ${activeModel.toUpperCase()} 不一致！混刷会导致屏幕分辨率与内核模块不匹配。`
+              : `Warning: filename suggests ${rootfsInfo?.filenameModelHint.toUpperCase()}, which differs from connected device ${activeModel.toUpperCase()}! Flashing the wrong model breaks display geometry and kernel modules.`
+          }}
+        </div>
+
+        <!-- Target Slot Controls -->
+        <div class="wi-slot-controls">
+          <div class="wi-k">{{ t.slotLabel }}</div>
+          <div class="wi-inline-radios">
+            <label :class="{ disabled: deviceInfo?.activeSlot === 'a' }">
+              <input
+                type="radio"
+                value="a"
+                v-model="targetSlot"
+                :disabled="deviceInfo?.activeSlot === 'a' || rootfsFlashing"
+              />
+              Slot A (<code>rootfs-a.ext4</code>)
+              <span v-if="deviceInfo?.activeSlot === 'a'" class="wi-badge warn">ACTIVE</span>
+            </label>
+            <label :class="{ disabled: deviceInfo?.activeSlot === 'b' }">
+              <input
+                type="radio"
+                value="b"
+                v-model="targetSlot"
+                :disabled="deviceInfo?.activeSlot === 'b' || rootfsFlashing"
+              />
+              Slot B (<code>rootfs-b.ext4</code>)
+              <span v-if="deviceInfo?.activeSlot === 'b'" class="wi-badge warn">ACTIVE</span>
+            </label>
+          </div>
+
+          <label class="wi-check-row" v-if="deviceInfo?.activeSlot === null || !deviceInfo">
+            <input type="checkbox" v-model="alsoCopyStandby" :disabled="rootfsFlashing" />
+            <span>{{ t.copyStandby }}</span>
+          </label>
+          <label class="wi-check-row">
+            <input type="checkbox" v-model="setDefaultSlot" :disabled="rootfsFlashing" />
+            <span>{{ t.setDefault }}</span>
+          </label>
+        </div>
+
+        <div class="wi-btn-row">
+          <button
+            type="button"
+            class="wi-btn primary"
+            :disabled="
+              !connected ||
+              !deviceInfo?.isRoot ||
+              !rootfsInfo ||
+              !rootfsInfo.ext4.valid ||
+              sha256CheckState === 'mismatch' ||
+              isBusy
+            "
+            @click="writeRootfsToDevice"
+          >
+            {{
+              rootfsFlashing
+                ? (isZh ? `正在写入并校验槽位 ${targetSlot.toUpperCase()}…` : `Flashing & verifying Slot ${targetSlot.toUpperCase()}…`)
+                : `${t.flashRootfsBtn} ${targetSlot.toUpperCase()}`
             }}
           </button>
         </div>
-        <div v-if="releaseError" class="wi-error">{{ releaseError }}</div>
-      </div>
-      <p v-else-if="!loadingReleases" class="wi-muted">{{ t.noOnlineRelease }}</p>
 
-      <!-- Local Rootfs Dropzone -->
-      <label
-        class="wi-dropzone"
-        :class="{ dragging: rootfsDragging }"
-        @dragover.prevent="rootfsDragging = true"
-        @dragleave.prevent="rootfsDragging = false"
-        @drop.prevent="onRootfsDrop"
-      >
-        <input type="file" multiple accept=".gz,.ext4,.sha256,.txt,application/gzip,application/octet-stream" @change="onRootfsFileChange" />
-        <div class="wi-drop-title">
+        <div v-if="rootfsFlashProgress" class="wi-progress-wrap">
+          <div class="wi-progress-meta">
+            <span>{{ rootfsFlashProgress.message }}</span>
+            <span>{{ rootfsPushPct }}%</span>
+          </div>
+          <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${rootfsPushPct}%` }" /></div>
+        </div>
+
+        <div v-if="rootfsError" class="wi-error">{{ rootfsError }}</div>
+        <div v-if="rootfsFlashedOk" class="wi-ok-box">
           {{
-            rootfsInspecting
-              ? `${isZh ? '正在本地校验 ext4 与计算哈希' : 'Inspecting ext4 & hashing locally'} (${rootfsInspectPct}%)…`
-              : rootfsInfo?.fileName || t.rootfsDropTitle
+            isZh
+              ? `Rootfs 已成功写入 /opt3/musicOS/rootfs-${targetSlot}.ext4 并通过设备端 MD5 校验！`
+              : `Rootfs installed to /opt3/musicOS/rootfs-${targetSlot}.ext4 and verified on device via MD5!`
           }}
         </div>
-        <div class="wi-drop-sub">{{ t.rootfsDropSub }}</div>
-      </label>
+      </section>
 
-      <div class="wi-sha-row">
-        <label class="wi-k" for="wi-sha-input">{{ t.shaInputLabel }}</label>
-        <input
-          id="wi-sha-input"
-          v-model="expectedSha256"
-          type="text"
-          class="wi-input"
-          placeholder="64-hex SHA-256..."
-        />
-        <span v-if="sha256CheckState === 'match'" class="wi-badge ok">SHA-256 ✓</span>
-        <span v-else-if="sha256CheckState === 'mismatch'" class="wi-badge bad">SHA-256 ✗</span>
-      </div>
-
-      <div v-if="rootfsInfo" class="wi-meta-grid">
-        <div>
-          <span class="wi-k">{{ isZh ? '压缩 / 解压大小' : 'Archive / Uncompressed' }}</span>
-          <span class="wi-v">
-            <code>{{ formatBytes(rootfsInfo.rawBytes.byteLength) }}</code> →
-            <code>{{ formatBytes(rootfsInfo.uncompressedBytes) }}</code>
-          </span>
-        </div>
-        <div>
-          <span class="wi-k">{{ isZh ? 'ext4 3.10 兼容性检查' : 'ext4 / Linux 3.10 Check' }}</span>
-          <span class="wi-v">
-            <span v-if="rootfsInfo.ext4.valid" class="wi-badge ok">
-              OK (block={{ rootfsInfo.ext4.blockSize }} B)
-            </span>
-            <span v-else class="wi-badge bad">INVALID</span>
-          </span>
-        </div>
-        <div class="wi-span-2">
-          <span class="wi-k">{{ isZh ? '解压后 ext4 MD5（将与设备端核对）' : 'Uncompressed ext4 MD5 (verified on device)' }}</span>
-          <code class="wi-hash">{{ rootfsInfo.uncompressedMd5 }}</code>
-        </div>
-        <div class="wi-span-2">
-          <span class="wi-k">SHA-256</span>
-          <code class="wi-hash">{{ rootfsInfo.rawSha256 }}</code>
-        </div>
-      </div>
-
-      <div v-if="rootfsModelMismatch" class="wi-warn">
-        {{
-          isZh
-            ? `警告：所选 Rootfs 文件名指向 ${rootfsInfo?.filenameModelHint.toUpperCase()}，与当前连接的 ${activeModel.toUpperCase()} 不一致！混刷会导致屏幕分辨率与内核模块不匹配。`
-            : `Warning: filename suggests ${rootfsInfo?.filenameModelHint.toUpperCase()}, which differs from connected device ${activeModel.toUpperCase()}! Flashing the wrong model breaks display geometry and kernel modules.`
-        }}
-      </div>
-
-      <!-- Target Slot Controls -->
-      <div class="wi-slot-controls">
-        <div class="wi-k">{{ t.slotLabel }}</div>
-        <div class="wi-inline-radios">
-          <label :class="{ disabled: deviceInfo?.activeSlot === 'a' }">
-            <input
-              type="radio"
-              value="a"
-              v-model="targetSlot"
-              :disabled="deviceInfo?.activeSlot === 'a' || rootfsFlashing"
-            />
-            Slot A (<code>rootfs-a.ext4</code>)
-            <span v-if="deviceInfo?.activeSlot === 'a'" class="wi-badge warn">ACTIVE</span>
-          </label>
-          <label :class="{ disabled: deviceInfo?.activeSlot === 'b' }">
-            <input
-              type="radio"
-              value="b"
-              v-model="targetSlot"
-              :disabled="deviceInfo?.activeSlot === 'b' || rootfsFlashing"
-            />
-            Slot B (<code>rootfs-b.ext4</code>)
-            <span v-if="deviceInfo?.activeSlot === 'b'" class="wi-badge warn">ACTIVE</span>
-          </label>
+      <!-- STEP 5: REBOOT & COMPLETE -->
+      <section v-else class="wi-card" :class="{ 'wi-card-done': stepDone[5] }">
+        <div class="wi-step-header">
+          <div class="wi-step-title">{{ t.step5Title }}</div>
         </div>
 
-        <label class="wi-check-row" v-if="deviceInfo?.activeSlot === null || !deviceInfo">
-          <input type="checkbox" v-model="alsoCopyStandby" :disabled="rootfsFlashing" />
-          <span>{{ t.copyStandby }}</span>
-        </label>
-        <label class="wi-check-row">
-          <input type="checkbox" v-model="setDefaultSlot" :disabled="rootfsFlashing" />
-          <span>{{ t.setDefault }}</span>
-        </label>
-      </div>
+        <ul class="wi-checklist">
+          <li :class="{ done: stepDone[2] }">
+            <span>{{ stepDone[2] ? '✓' : '○' }} {{ isZh ? '设备固件备份已就绪' : 'Device firmware backup ready' }}</span>
+            <button v-if="!stepDone[2]" type="button" class="wi-link-btn" @click="goToStep(2)">
+              {{ isZh ? '去完成' : 'Open Step 2' }}
+            </button>
+          </li>
+          <li :class="{ done: stepDone[3] }">
+            <span>{{ stepDone[3] ? '✓' : '○' }} {{ isZh ? 'p8（bootui initrd）已安装' : 'p8 (bootui initrd) installed' }}</span>
+            <button v-if="!stepDone[3]" type="button" class="wi-link-btn" @click="goToStep(3)">
+              {{ isZh ? '去完成' : 'Open Step 3' }}
+            </button>
+          </li>
+          <li :class="{ done: stepDone[4] }">
+            <span>{{ stepDone[4] ? '✓' : '○' }} {{ isZh ? 'p27 musicOS Rootfs 槽位已就绪' : 'p27 musicOS rootfs slot ready' }}</span>
+            <button v-if="!stepDone[4]" type="button" class="wi-link-btn" @click="goToStep(4)">
+              {{ isZh ? '去完成' : 'Open Step 4' }}
+            </button>
+          </li>
+        </ul>
 
-      <div class="wi-btn-row">
-        <button
-          type="button"
-          class="wi-btn primary"
-          :disabled="
-            !connected ||
-            !deviceInfo?.isRoot ||
-            !rootfsInfo ||
-            !rootfsInfo.ext4.valid ||
-            sha256CheckState === 'mismatch' ||
-            rootfsFlashing ||
-            p8Flashing ||
-            backingUp
-          "
-          @click="writeRootfsToDevice"
-        >
+        <div class="wi-btn-row">
+          <button
+            type="button"
+            class="wi-btn primary"
+            :disabled="!connected || !deviceInfo?.isRoot || isBusy"
+            @click="doReboot"
+          >
+            {{ rebooting ? (isZh ? '正在发送重启指令…' : 'Rebooting…') : t.rebootBtn }}
+          </button>
+        </div>
+
+        <div v-if="rebootSent" class="wi-ok-box">
           {{
-            rootfsFlashing
-              ? (isZh ? `正在写入并校验槽位 ${targetSlot.toUpperCase()}…` : `Flashing & verifying Slot ${targetSlot.toUpperCase()}…`)
-              : `${t.flashRootfsBtn} ${targetSlot.toUpperCase()}`
+            isZh
+              ? '已发送重启指令！开机后你将看到 musicOS boot menu，倒计时结束（或点击屏幕）即可进入 musicOS。'
+              : 'Reboot command sent! You should now see the musicOS boot menu and boot straight into musicOS.'
           }}
-        </button>
-      </div>
-
-      <div v-if="rootfsFlashProgress" class="wi-progress-wrap">
-        <div class="wi-progress-meta">
-          <span>{{ rootfsFlashProgress.message }}</span>
-          <span>{{ rootfsPushPct }}%</span>
         </div>
-        <div class="wi-bar"><div class="wi-bar-fill" :style="{ width: `${rootfsPushPct}%` }" /></div>
-      </div>
 
-      <div v-if="rootfsError" class="wi-error">{{ rootfsError }}</div>
-      <div v-if="rootfsFlashedOk" class="wi-ok-box">
-        {{
-          isZh
-            ? `Rootfs 已成功写入 /opt3/musicOS/rootfs-${targetSlot}.ext4 并通过设备端 MD5 校验！`
-            : `Rootfs installed to /opt3/musicOS/rootfs-${targetSlot}.ext4 and verified on device via MD5!`
-        }}
-      </div>
-    </section>
+        <div class="wi-note-box">
+          <template v-if="isZh">
+            <strong>关于 <code>diag</code> 诊断模式的提示：</strong>
+            刷入 <code>p8</code> 后重启会先进入 <code>bootui</code> 菜单，可直接启动 musicOS；若以后在 <code>bootui</code> 中切回原厂 Sony 系统时仍进入 <code>Diagnosis APP</code>，在诊断菜单里选 <code>Reboot → Reboot (normal) → Next（[OK]）→ Play/Pause</code> 即可恢复正常原厂界面。
+          </template>
+          <template v-else>
+            <strong>Note on <code>diag</code> mode:</strong>
+            After flashing <code>p8</code>, rebooting brings up <code>bootui</code> so you can boot straight into musicOS. If you later boot Stock Sony from <code>bootui</code> and still land in <code>Diagnosis APP</code>, exit normally via <code>Reboot → Reboot (normal) → Next ([OK]) → Play/Pause</code>.
+          </template>
+        </div>
+      </section>
 
-    <!-- STEP 5: REBOOT & COMPLETE -->
-    <section class="wi-card" :class="{ 'wi-card-done': rebootSent }">
-      <div class="wi-step-header">
-        <div class="wi-step-title">{{ t.step5Title }}</div>
-      </div>
-
-      <ul class="wi-checklist">
-        <li :class="{ done: Boolean(backupResult) || hasExistingBackupAck }">
-          {{ backupResult ? '✓' : hasExistingBackupAck ? '✓' : '○' }}
-          {{ isZh ? '设备固件备份已就绪' : 'Device firmware backup ready' }}
-        </li>
-        <li :class="{ done: p8FlashedOk || p8Inspect?.state === 'musicos' }">
-          {{ p8FlashedOk || p8Inspect?.state === 'musicos' ? '✓' : '○' }}
-          {{ isZh ? 'p8（bootui initrd）已安装' : 'p8 (bootui initrd) installed' }}
-        </li>
-        <li :class="{ done: rootfsFlashedOk || Boolean(deviceInfo?.slotASize || deviceInfo?.slotBSize) }">
-          {{ rootfsFlashedOk || deviceInfo?.slotASize || deviceInfo?.slotBSize ? '✓' : '○' }}
-          {{ isZh ? 'p27 musicOS Rootfs 槽位已就绪' : 'p27 musicOS rootfs slot ready' }}
-        </li>
-      </ul>
-
-      <div class="wi-btn-row">
+      <!-- Wizard Footer Navigation -->
+      <div class="wi-wizard-footer">
         <button
           type="button"
-          class="wi-btn primary"
-          :disabled="!connected || !deviceInfo?.isRoot || rebooting || backingUp || p8Flashing || rootfsFlashing"
-          @click="doReboot"
+          class="wi-btn secondary"
+          :disabled="currentStep === 1 || isBusy"
+          @click="prevStep"
         >
-          {{ rebooting ? (isZh ? '正在发送重启指令…' : 'Rebooting…') : t.rebootBtn }}
+          ← {{ isZh ? '上一步' : 'Back' }}
+        </button>
+        <span class="wi-wizard-counter">
+          {{ isZh ? `步骤 ${currentStep} / 5` : `Step ${currentStep} of 5` }}
+        </span>
+        <button
+          v-if="currentStep < 5"
+          type="button"
+          class="wi-btn"
+          :class="stepDone[currentStep] ? 'primary' : 'secondary'"
+          :disabled="isBusy"
+          @click="nextStep"
+        >
+          {{ isZh ? '下一步' : 'Next' }} →
+        </button>
+        <button
+          v-else
+          type="button"
+          class="wi-btn secondary"
+          :disabled="isBusy"
+          @click="goToStep(1)"
+        >
+          {{ isZh ? '返回第 1 步' : 'Back to Step 1' }}
         </button>
       </div>
-
-      <div v-if="rebootSent" class="wi-ok-box">
-        {{
-          isZh
-            ? '已发送重启指令！开机后你将看到 musicOS boot menu，倒计时结束（或点击屏幕）即可进入 musicOS。'
-            : 'Reboot command sent! You should now see the musicOS boot menu and boot straight into musicOS.'
-        }}
-      </div>
-
-      <div v-if="deviceInfo?.env === 'stock-diag' || rebootSent" class="wi-note-box">
-        <template v-if="isZh">
-          <strong>关于 <code>diag</code> 诊断模式的提示：</strong>
-          刷入 <code>p8</code> 后重启会先进入 <code>bootui</code> 菜单，可直接启动 musicOS；若以后在 <code>bootui</code> 中选择切回原厂 Sony 系统时仍进入 <code>Diagnosis APP</code>，只需在诊断菜单里选 <code>Reboot → Reboot (normal) → Next（[OK]）→ Play/Pause</code> 即可恢复正常原厂界面。
-        </template>
-        <template v-else>
-          <strong>Note on <code>diag</code> mode:</strong>
-          After flashing <code>p8</code>, rebooting brings up <code>bootui</code> so you can boot straight into musicOS. If you later boot Stock Sony from <code>bootui</code> and still land in <code>Diagnosis APP</code>, exit normally via <code>Reboot → Reboot (normal) → Next ([OK]) → Play/Pause</code>.
-        </template>
-      </div>
-    </section>
+    </div>
 
     <!-- LIVE LOG -->
     <details class="wi-logs">
@@ -1634,31 +1814,36 @@ async function copyLogs() {
 .wi-root {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin: 20px 0;
+  gap: 14px;
+  margin: 16px 0;
 }
-.wi-privacy {
-  border: 1px solid var(--vp-c-green-2, #10b981);
-  background: var(--vp-c-green-soft, rgba(16, 185, 129, 0.1));
+.wi-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
   border-radius: 10px;
-  padding: 14px 16px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
 }
-.wi-privacy-title {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--vp-c-text-1);
-  margin-bottom: 6px;
+.wi-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
-.wi-privacy-body {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--vp-c-text-2);
+.wi-local-tag {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-green-1, #10b981);
 }
 .wi-caps {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 .wi-pill,
 .wi-badge {
@@ -1668,6 +1853,10 @@ async function copyLogs() {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+}
+.wi-pill.neutral {
+  background: var(--vp-c-default-soft, rgba(142, 150, 170, 0.14));
+  color: var(--vp-c-text-2);
 }
 .wi-pill.ok,
 .wi-badge.ok {
@@ -1684,12 +1873,170 @@ async function copyLogs() {
   background: var(--vp-c-red-soft, rgba(239, 68, 68, 0.16));
   color: var(--vp-c-red-1, #ef4444);
 }
-.wi-prep {
+/* Horizontal Installation Wizard Stepper */
+.wi-stepper {
+  position: relative;
+  padding: 14px 12px 10px;
+  border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  border-radius: 10px;
-  padding: 12px 16px;
+}
+.wi-stepper-track {
+  position: absolute;
+  top: 29px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--vp-c-divider);
+  overflow: hidden;
+  z-index: 0;
+}
+.wi-stepper-fill {
+  height: 100%;
+  background: var(--vp-c-brand-1);
+  transition: width 0.25s ease;
+}
+.wi-stepper-list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.wi-stepper-item {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  justify-content: center;
+}
+.wi-step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--vp-c-text-2);
+  transition: color 0.15s;
+}
+.wi-step-node:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.wi-step-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.wi-step-node:hover:not(:disabled) .wi-step-circle {
+  border-color: var(--vp-c-brand-1);
+}
+.wi-step-node.active {
+  color: var(--vp-c-text-1);
+}
+.wi-step-node.active .wi-step-circle {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-white, #fff);
+  box-shadow: 0 0 0 4px var(--vp-c-brand-soft);
+}
+.wi-step-node.done {
+  color: var(--vp-c-green-1, #10b981);
+}
+.wi-step-node.done .wi-step-circle {
+  border-color: var(--vp-c-green-2, #10b981);
+  background: var(--vp-c-green-soft, rgba(16, 185, 129, 0.16));
+  color: var(--vp-c-green-1, #10b981);
+}
+.wi-step-node.active-done {
+  color: var(--vp-c-text-1);
+}
+.wi-step-node.active-done .wi-step-circle {
+  border-color: var(--vp-c-green-2, #10b981);
+  background: var(--vp-c-green-2, #10b981);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--vp-c-green-soft, rgba(16, 185, 129, 0.18));
+}
+.wi-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.wi-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wi-step-desc {
+  margin: 0;
   font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+.wi-inline-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-yellow-2, #eab308);
+  background: var(--vp-c-yellow-soft, rgba(234, 179, 8, 0.12));
+  font-size: 13px;
+}
+.wi-wizard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+.wi-wizard-counter {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+.wi-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 4px;
+  text-decoration: underline;
+}
+.wi-prep {
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
 }
 .wi-prep summary {
   cursor: pointer;
@@ -1747,6 +2094,10 @@ async function copyLogs() {
 .wi-btn.sm {
   padding: 6px 12px;
   font-size: 12.5px;
+}
+.wi-btn.xs {
+  padding: 4px 10px;
+  font-size: 12px;
 }
 .wi-btn.primary {
   background: var(--vp-c-brand-1);
@@ -2029,12 +2380,31 @@ async function copyLogs() {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   font-size: 13.5px;
+}
+.wi-checklist li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 .wi-checklist li.done {
   color: var(--vp-c-green-1, #10b981);
   font-weight: 600;
+}
+@media (max-width: 600px) {
+  .wi-step-label {
+    font-size: 11px;
+  }
+  .wi-step-circle {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+  .wi-stepper-track {
+    top: 27px;
+  }
 }
 .wi-warn {
   padding: 10px 12px;
