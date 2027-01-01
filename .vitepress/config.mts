@@ -17,6 +17,7 @@ const enSidebar = [
     text: 'User Guide',
     items: [
       { text: 'First Installation', link: '/guide/first-installation' },
+      { text: 'WebUSB Installer', link: '/tools/web-installer' },
       { text: 'Music Library & Playback', link: '/guide/music-library-playback' },
       { text: 'Sound Effects & DSP', link: '/guide/sound-effects-dsp' },
       { text: 'Bluetooth Pairing', link: '/guide/bluetooth-pairing' },
@@ -87,6 +88,7 @@ const zhSidebar = [
     text: '使用指南（User Guide）',
     items: [
       { text: '首次安装指南', link: '/zh/guide/first-installation' },
+      { text: 'WebUSB 在线安装器', link: '/zh/tools/web-installer' },
       { text: '曲库与播放', link: '/zh/guide/music-library-playback' },
       { text: '音效与 DSP', link: '/zh/guide/sound-effects-dsp' },
       { text: '蓝牙配对与收发', link: '/zh/guide/bluetooth-pairing' },
