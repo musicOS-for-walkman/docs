@@ -206,8 +206,6 @@ const wizardSteps = computed(() => [
   },
 ])
 
-const stepperFillPct = computed(() => ((currentStep.value - 1) / 4) * 100)
-
 function goToStep(step: StepId) {
   if (isBusy.value) return
   currentStep.value = step
@@ -1056,11 +1054,16 @@ async function copyLogs() {
 
     <!-- Wizard Stepper Progress Bar -->
     <nav class="wi-stepper" :aria-label="isZh ? '安装向导步骤' : 'Installation Wizard Steps'">
-      <div class="wi-stepper-track">
-        <div class="wi-stepper-fill" :style="{ width: `${stepperFillPct}%` }" />
-      </div>
       <ol class="wi-stepper-list">
-        <li v-for="step in wizardSteps" :key="step.id" class="wi-stepper-item">
+        <li
+          v-for="step in wizardSteps"
+          :key="step.id"
+          class="wi-stepper-item"
+          :class="{
+            'seg-done': step.done && step.id < 5,
+            'seg-passed': !step.done && step.id < currentStep && step.id < 5,
+          }"
+        >
           <button
             type="button"
             class="wi-step-node"
@@ -1875,45 +1878,46 @@ async function copyLogs() {
 }
 /* Horizontal Installation Wizard Stepper */
 .wi-stepper {
-  position: relative;
-  padding: 14px 12px 10px;
+  padding: 14px 10px 10px;
   border-radius: 10px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
 }
-.wi-stepper-track {
-  position: absolute;
-  top: 29px;
-  left: 10%;
-  right: 10%;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--vp-c-divider);
-  overflow: hidden;
-  z-index: 0;
-}
-.wi-stepper-fill {
-  height: 100%;
-  background: var(--vp-c-brand-1);
-  transition: width 0.25s ease;
-}
 .wi-stepper-list {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
   list-style: none;
   margin: 0 !important;
   padding: 0 !important;
 }
 .wi-stepper-item {
+  position: relative;
   margin: 0 !important;
   padding: 0 !important;
   display: flex;
   justify-content: center;
 }
+.wi-stepper-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 20px);
+  right: calc(-50% + 20px);
+  height: 2px;
+  border-radius: 999px;
+  background: var(--vp-c-divider);
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+.wi-stepper-item.seg-done:not(:last-child)::after {
+  background: var(--vp-c-green-2, #10b981);
+}
+.wi-stepper-item.seg-passed:not(:last-child)::after {
+  background: var(--vp-c-brand-1);
+}
 .wi-step-node {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1961,8 +1965,8 @@ async function copyLogs() {
 }
 .wi-step-node.done .wi-step-circle {
   border-color: var(--vp-c-green-2, #10b981);
-  background: var(--vp-c-green-soft, rgba(16, 185, 129, 0.16));
-  color: var(--vp-c-green-1, #10b981);
+  background: var(--vp-c-green-2, #10b981);
+  color: #fff;
 }
 .wi-step-node.active-done {
   color: var(--vp-c-text-1);
@@ -1971,7 +1975,7 @@ async function copyLogs() {
   border-color: var(--vp-c-green-2, #10b981);
   background: var(--vp-c-green-2, #10b981);
   color: #fff;
-  box-shadow: 0 0 0 4px var(--vp-c-green-soft, rgba(16, 185, 129, 0.18));
+  box-shadow: 0 0 0 4px var(--vp-c-green-soft, rgba(16, 185, 129, 0.22));
 }
 .wi-step-label {
   font-size: 12px;
@@ -2402,8 +2406,10 @@ async function copyLogs() {
     height: 26px;
     font-size: 12px;
   }
-  .wi-stepper-track {
-    top: 27px;
+  .wi-stepper-item:not(:last-child)::after {
+    top: 14px;
+    left: calc(50% + 17px);
+    right: calc(-50% + 17px);
   }
 }
 .wi-warn {
