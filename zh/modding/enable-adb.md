@@ -16,9 +16,40 @@ persist.sys.usb.config=adb
 
 平时插电脑看不到 ADB，是因为 Sony UI 启动后会按设置把 USB gadget 切换为大容量存储模式（`054c:0bc0`）。
 
-## 机型差异与开启方式
+## 开启方式
 
-### 原厂自带的持久化开关
+### 方式一：通过系统自带的 `diag` 诊断测试模式（推荐）
+
+纯净原厂系统本身就内置了带 **Root ADB** 的诊断测试模式，**无需电脑端专用工具，也无需刷入任何 UPG 开启包**，仅靠机身按键组合即可进入：
+
+1. 设备正常开机进入原厂 Sony 系统。
+2. 点击屏幕右下角**菜单**（工具箱图标）→ **设置**，向下滚动进入 **设备信息**（英文界面为 **Settings → Other → Unit Information**）。
+3. 停留在**设备信息**界面，将机身侧面的物理 **HOLD** 开关拨到**开启（锁定）**状态。
+4. 按严格顺序依次按下机身侧面按键：
+   - **`Vol+` × 5** → **`Vol-` × 5** → **`Prev（上一曲）` × 3** → **`Play/Pause（播放/暂停）` × 1** → **`Next（下一曲）` × 3**
+5. 将物理 **HOLD** 开关拨回**关闭（解锁）**状态。
+6. 设备会自动重启并进入测试模式，此时已开启 **Root ADB**；插上 USB 线即可通过 `adb devices` / `adb shell id` 验证连接。
+
+<div class="shot-row">
+  <figure>
+    <img src="/images/stock-diag-menu-zh.png" alt="原厂右下角菜单中点击设置" />
+    <figcaption>1. 点击右下角菜单图标，选择<strong>设置</strong>。</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/stock-diag-settings.png" alt="原厂设置底部进入设备信息（Unit Information）" />
+    <figcaption>2. 滚动到底部，点击<strong>设备信息</strong>（<code>Unit Information</code>）。</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/stock-diag-unit-info.png" alt="原厂设备信息界面" />
+    <figcaption>3. 在<strong>设备信息</strong>页打开 <strong>HOLD</strong>，依次按下组合键后关闭 <strong>HOLD</strong> 触发重启。</figcaption>
+  </figure>
+</div>
+
+::: tip 可选：在正常原厂系统中持久化开启 ADB
+进入测试模式拿到 Root ADB 后，可直接执行 `backup.sh` 备份全机。如果也希望重启回正常原厂系统后继续保留 ADB，只需在测试模式里执行一次 `/system/vendor/sony/bin/AdbEnabler`（见下方方式二）。
+:::
+
+### 方式二：原厂自带的持久化开关（`AdbEnabler`）
 
 Sony 系统分区里自带两个切换脚本：
 
@@ -34,7 +65,7 @@ Sony 系统分区里自带两个切换脚本：
 | 设备当前状态 | 获取 ADB 的方式 |
 |---|---|
 | 已刷第三方 CFW（如 Walkman One）或 `userdebug` 固件 | 通常已默认开启 Root ADB，插线执行 `adb devices` 即可确认 |
-| 纯净原厂固件（如 WM1A 3.02 / ZX300A 2.02） | 社区工具（如基于 `scsitool` / UPG 的 ADB 开启包或 LLUSBDAC 安装器）均通过写入上述同一属性 `persist.sys.sony.icx.adb=1` 开启；或先走 [Preloader 模式](../backup-recovery/recovery.md#_2-preloader-模式-主力救砖通道)直接备份分区，不必强求原厂 ADB |
+| 纯净原厂固件（如 WM1A 3.02 / ZX300A 2.02） | **最省事**：按上方**方式一**在设备信息页配合 HOLD 组合键直接进入原厂 `diag` 测试模式（零额外工具）。也可通过社区工具（如基于 `scsitool` / UPG 的 ADB 开启包或 LLUSBDAC 安装器）写入 `persist.sys.sony.icx.adb=1`，或直接走 [Preloader 模式](../backup-recovery/recovery.md#_2-preloader-模式-主力救砖通道)备份分区 |
 
 ## 验证连接
 

@@ -22,7 +22,7 @@ flowchart LR
 ## Step 1 — Enable Root ADB (Stock OS)
 
 1. Confirm your host sees the Walkman over USB and that `adb shell id` returns `uid=0(root)`.
-2. If you are on clean stock firmware without ADB enabled, turn it on via Sony's built-in `persist.sys.sony.icx.adb=1` switch (details in [Enabling Root ADB](../modding/enable-adb.md)).
+2. If you are on clean stock firmware without ADB enabled, enter Sony's built-in **diagnostic mode (`diag`)** via the Unit Information + HOLD key sequence, or enable `persist.sys.sony.icx.adb=1` (details and screenshots in [Enabling Root ADB](../modding/enable-adb.md)).
 3. If your player previously ran Walkman One and you want a clean stock baseline first, revert in order (**StockRevert → Official Sony updater**; see [Stock Firmware & UPG](../modding/stock-firmware.md)).
 
 ---

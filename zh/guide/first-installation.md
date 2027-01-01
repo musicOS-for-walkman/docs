@@ -22,7 +22,7 @@ flowchart LR
 ## 第一步：确认原厂 Root ADB 可用
 
 1. 插上 USB 线，在主机执行 `adb shell id`，确认返回 `uid=0(root)`。
-2. 如果设备当前是未开启 ADB 的纯净原厂系统，先通过原厂属性 `persist.sys.sony.icx.adb=1` 开启（做法见[激活 Root ADB](../modding/enable-adb.md)）。
+2. 如果设备当前是未开启 ADB 的纯净原厂系统，可以直接通过原厂自带的 **`diag` 诊断测试模式**（设备信息页 + HOLD 按键组合）进入 Root ADB，或开启持久化属性 `persist.sys.sony.icx.adb=1`（详细步骤与截图见[激活 Root ADB](../modding/enable-adb.md)）。
 3. 如果设备此前刷过 Walkman One 且希望先退回纯净原厂再开始，请按顺序执行 **StockRevert → Sony 官方更新器**（详见[原厂固件与 UPG 通道](../modding/stock-firmware.md)）。
 
 ---
