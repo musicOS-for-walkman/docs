@@ -2,6 +2,10 @@
 
 本文面向第一次上手 **NW-ZX300A** 或 **NW-WM1A** 的用户，按从零到首次进入 musicOS 的线性顺序串起全部必要步骤，不必在各技术章节间来回跳转。请严格按顺序执行，切勿跳过备份。
 
+::: tip 零命令行安装（Chromium WebUSB）
+如果不想在电脑上安装 `adb`、`zig` 或 Python，可直接在 Walkman 上进入原厂 `diag` 模式后打开 **[WebUSB 在线安装器](../tools/web-installer.md)**（Chrome / Edge / Brave），在浏览器中一站式完成备份抓取、`p8` 补丁刷写与 `p27` Rootfs 写入。
+:::
+
 ```mermaid
 flowchart LR
     S1["1. 主机工具与 ADB"] --> S2["2. 全机备份与演练"]

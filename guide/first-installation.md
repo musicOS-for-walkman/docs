@@ -2,6 +2,10 @@
 
 This walkthrough takes a stock **NW-ZX300A** or **NW-WM1A** to a bootable dual-boot musicOS setup in one linear sequence. Follow the steps in order without skipping the backup.
 
+::: tip Zero-CLI Browser Install (Chromium WebUSB)
+If you prefer not to install `adb`, `zig`, or Python on your computer, you can enter stock `diag` mode on the Walkman and use the **[WebUSB Installer](../tools/web-installer.md)** directly in Chrome / Edge / Brave to back up partitions, patch & flash `p8`, and install `rootfs` to `p27` in one guided flow.
+:::
+
 ```mermaid
 flowchart LR
     S1["1. Host Tools & ADB"] --> S2["2. Full Backup & Drill"]
