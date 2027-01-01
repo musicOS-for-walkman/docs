@@ -43,11 +43,32 @@ persist.sys.usb.config=adb
     <img src="/images/stock-diag-unit-info.png" alt="原厂设备信息界面" />
     <figcaption>3. 在<strong>设备信息</strong>页打开 <strong>HOLD</strong>，依次按下组合键后关闭 <strong>HOLD</strong> 触发重启。</figcaption>
   </figure>
+  <figure>
+    <img src="/images/stock-diag-home.png" alt="重启后进入的 Diagnosis APP 首页" />
+    <figcaption>4. 自动重启后进入 <strong>Diagnosis APP</strong> 首页，此时已可通过 USB 连接 Root ADB。</figcaption>
+  </figure>
 </div>
 
 ::: tip 可选：在正常原厂系统中持久化开启 ADB
 进入测试模式拿到 Root ADB 后，可直接执行 `backup.sh` 备份全机。如果也希望重启回正常原厂系统后继续保留 ADB，只需在测试模式里执行一次 `/system/vendor/sony/bin/AdbEnabler`（见下方方式二）。
 :::
+
+#### `diag` 菜单基本操作与正常退出方法
+
+进入 `Diagnosis APP` 后，通过机身侧面实体键操作：
+
+- **音量键（`Vol+` / `Vol-`）**：上下移动高亮选项。
+- **播放键（`Play/Pause`）**：确认 / 进入当前选项。
+- **上下曲键（`Prev` / `Next`）**：修改当前选项的值。
+- **开关一次 `HOLD`**：返回上级菜单。
+
+举例来说，想要退出 `diag` 模式并正常重启回原厂系统：
+
+1. 使用音量键将高亮选项切换到 **`Reboot`**，按播放键确认。
+2. 选择 **`Reboot (normal)`** 并确认。
+3. 此时屏幕会显示 **`[WAIT]`**。
+4. 按**下一曲键（`Next`）**将选项切换为 **`[OK]`**。
+5. 再按**播放键（`Play/Pause`）**确认，设备就会自动重启回到正常原厂系统。
 
 ### 方式二：原厂自带的持久化开关（`AdbEnabler`）
 

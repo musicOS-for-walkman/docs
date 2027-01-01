@@ -39,11 +39,32 @@ Stock Sony firmware includes a hidden diagnostic / test mode that boots directly
     <img src="/images/stock-diag-unit-info.png" alt="Stock Unit Information screen" />
     <figcaption>3. On <strong>Unit Information</strong>, switch <strong>HOLD ON</strong>, press the key combo, then switch <strong>HOLD OFF</strong>.</figcaption>
   </figure>
+  <figure>
+    <img src="/images/stock-diag-home.png" alt="Diagnosis APP home screen after reboot" />
+    <figcaption>4. After rebooting, the <strong>Diagnosis APP</strong> screen appears with Root ADB active over USB.</figcaption>
+  </figure>
 </div>
 
 ::: tip Optional: Keep ADB Enabled in Normal Stock OS
 Once you have a Root ADB shell inside diagnostic mode, you can run `backup.sh` immediately. If you also want ADB to remain available after rebooting back into normal stock OS, run `/system/vendor/sony/bin/AdbEnabler` (see Method 2 below).
 :::
+
+### Navigating the `diag` Menu (and Exiting Normally)
+
+The diagnostic menu is controlled with the side hardware buttons:
+
+- **`Vol+` / `Vol-`**: Move the highlight up / down through menu items.
+- **`Play/Pause`**: Confirm / enter the selected item.
+- **`Prev` / `Next`**: Change the value of the current option.
+- **Toggle `HOLD` ON → OFF once**: Return to the parent menu.
+
+For example, to exit `diag` mode and reboot normally back into stock OS:
+
+1. Move the highlight to **`Reboot`** and press **`Play/Pause`** to confirm.
+2. Select **`Reboot (normal)`** and confirm.
+3. The screen displays **`[WAIT]`**.
+4. Press **`Next`** to switch the selection to **`[OK]`**.
+5. Press **`Play/Pause`** again to confirm — the Walkman will automatically reboot into normal stock OS.
 
 ## Method 2 — Built-in Persistent Toggle (`AdbEnabler`)
 

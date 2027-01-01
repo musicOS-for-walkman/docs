@@ -144,7 +144,7 @@ const zhSidebar = [
   },
 ]
 
-export default withMermaid(defineConfig({
+const config = withMermaid(defineConfig({
   title: 'Walkman Linux / musicOS',
   description: 'Hardware documentation, recovery guides, bootui, and musicOS for Sony MT8590 Walkman players',
   cleanUrls: true,
@@ -234,3 +234,17 @@ export default withMermaid(defineConfig({
     await fetchP8Overlay(join(siteConfig.outDir, 'p8-overlay'))
   },
 }))
+
+// Under pnpm strict node_modules, vitepress-plugin-mermaid's bare optimizeDeps
+// entries fail to resolve, leaving CJS deps like dayjs unbundled in dev mode.
+if (config.vite?.optimizeDeps) {
+  config.vite.optimizeDeps.include = [
+    'mermaid',
+    'mermaid > @braintree/sanitize-url',
+    'mermaid > dayjs',
+    'mermaid > cytoscape',
+    'mermaid > cytoscape-cose-bilkent',
+  ]
+}
+
+export default config
