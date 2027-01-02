@@ -4,11 +4,11 @@
 
 ## Starting the Service
 
-1. Connect to Wi-Fi ([Wi-Fi & SSH](wifi-ssh.md)).
-2. Open **`Settings → Web & Sync Service`** and pick an exposure mode:
+1. Connect to Wi-Fi ([Wi-Fi & SSH](wifi-ssh.md)), or toggle **Wi-Fi** directly at the top of the `API & MCP` page.
+2. Open **`Settings → API & MCP`** (or the `API & MCP` tile) and pick a service mode:
    - **`Off`** *(default)*: service stopped.
-   - **`LAN (HTTP)`**: listens on `wlan0:8080` and broadcasts `_walkman._tcp` via Avahi. Use **only on trusted home/private networks**.
-   - **`SSH Tunnel only`**: binds `127.0.0.1:8080` only. On untrusted Wi-Fi, access it encrypted via:
+   - **`LAN (Plain HTTP)`**: listens on `wlan0:8080` and broadcasts `_walkman._tcp` via Avahi. Use **only on trusted home/private networks**.
+   - **`SSH Tunnel Only`**: binds `127.0.0.1:8080` only. On untrusted Wi-Fi, access it encrypted via:
      ```bash
      ssh -L 8080:127.0.0.1:8080 root@<walkman-ip>
      ```
@@ -16,8 +16,8 @@
 
 <div class="shot-row">
   <figure>
-    <img src="/images/settings-web.png" alt="Web and Sync Service settings page" />
-    <figcaption><code>Settings → Web & Sync Service</code> showing exposure modes, High Security toggle, and global revocation.</figcaption>
+    <img src="/images/settings-web.png" alt="API and MCP settings page" />
+    <figcaption><code>Settings → API &amp; MCP</code> showing the Wi-Fi switch, service modes, High Security toggle, and global revocation.</figcaption>
   </figure>
 </div>
 
@@ -25,7 +25,7 @@
 
 Every API and `/mcp` call requires authentication.
 
-1. In `Settings → Web & Sync Service`, start **Browser Pairing** to display an **8-digit one-time code** (valid for 5 minutes), the access URL (`http://<ip>:8080` or `walkman-<id>.local`), and a QR code.
+1. In `Settings → API & MCP`, start **Browser Pairing** to display an **8-digit one-time code** (valid for 5 minutes), the access URL (`http://<ip>:8080` or `walkman-<id>.local`), and a QR code.
 2. Open the URL in your desktop or phone browser and submit the code to establish an authenticated session (`HttpOnly` + `SameSite=Strict` cookie).
 
 ## Creating Tokens for Scripts & MCP Clients

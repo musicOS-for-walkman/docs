@@ -181,27 +181,27 @@ const stepDone = computed<Record<StepId, boolean>>(() => ({
 const wizardSteps = computed(() => [
   {
     id: 1 as StepId,
-    short: isZh.value ? '连接设备' : 'Connect',
+    short: isZh.value ? '连接' : 'Connect',
     done: stepDone.value[1],
   },
   {
     id: 2 as StepId,
-    short: isZh.value ? '备份固件' : 'Backup',
+    short: isZh.value ? '备份' : 'Backup',
     done: stepDone.value[2],
   },
   {
     id: 3 as StepId,
-    short: isZh.value ? '引导补丁' : 'initrd (p8)',
+    short: isZh.value ? '引导' : 'initrd',
     done: stepDone.value[3],
   },
   {
     id: 4 as StepId,
-    short: isZh.value ? '写入系统' : 'Rootfs',
+    short: isZh.value ? '系统' : 'Rootfs',
     done: stepDone.value[4],
   },
   {
     id: 5 as StepId,
-    short: isZh.value ? '重启完成' : 'Reboot',
+    short: isZh.value ? '重启' : 'Reboot',
     done: stepDone.value[5],
   },
 ])
@@ -330,117 +330,104 @@ const rootfsPushPct = computed(() => {
 const t = computed(() =>
   isZh.value
     ? {
-        privacyTitle: '100% 浏览器本地直连（WebUSB）— 绝不上传任何备份或固件',
-        privacyBody:
-          '本安装器直接在浏览器中通过 WebUSB 与 Walkman 的 Root ADB 通信。备份镜像直接流式写入你的本机磁盘，initrd 补丁在浏览器内存中完成，绝不上传至任何服务器。注意：WebUSB 适用于可进入 Root ADB（含原厂 diag 模式）的日常安装与升级；若设备完全无法开机，仍需通过 MediaTek Preloader（flash_tool）救砖。',
         capWebUsb: 'WebUSB',
-        capFs: '目录流式写入',
-        capHttps: '安全上下文',
-        supported: '支持',
-        unsupported: '不支持',
+        capFs: '目录写入',
+        capHttps: 'HTTPS',
         browserWarn:
-          '当前浏览器不支持 WebUSB。请使用桌面端 Chromium 内核浏览器（Chrome、Edge、Brave 或 Chromium）通过 HTTPS 或 localhost 打开本页。',
-        prepSummary: '连接前准备：进入原厂 diag 模式与系统权限',
-        step1Title: '1. 连接 Walkman（WebUSB Root ADB）',
-        step2Title: '2. 抓取并校验设备备份',
-        step3Title: '3. 在线打补丁并写入 initrd（p8 / bootui）',
-        step4Title: '4. 写入 musicOS Rootfs（p27 A/B 槽位）',
+          '当前浏览器不支持 WebUSB。请使用桌面端 Chromium 内核浏览器（Chrome、Edge、Brave 或 Chromium）通过 HTTPS 或 localhost 打开。',
+        prepSummary: '连接前准备（diag 模式与 USB 权限）',
+        step1Title: '1. 连接设备',
+        step2Title: '2. 备份固件',
+        step3Title: '3. 写入 initrd 引导',
+        step4Title: '4. 写入 Rootfs',
         step5Title: '5. 重启进入 musicOS',
         connectBtn: '连接 Walkman',
-        connectingBtn: '正在握手并读取设备信息…',
-        disconnectBtn: '断开连接',
-        refreshBtn: '刷新状态',
-        enablePersistAdb: '在正常原厂系统中持久化开启 ADB（AdbEnabler）',
-        persistAdbDone: '已开启持久化原厂 ADB（重启回原厂系统后仍可直接连接）',
-        modeFull: '完整固件区备份（约 2.3 GiB，强烈推荐）',
+        connectingBtn: '正在连接…',
+        disconnectBtn: '断开',
+        refreshBtn: '刷新',
+        enablePersistAdb: '开启原厂持久化 ADB（AdbEnabler）',
+        persistAdbDone: '已开启原厂持久化 ADB。',
+        modeFull: '完整备份（约 2.3 GiB，推荐）',
         modeFullDesc:
-          '流式保存 boot0、boot1、disk_head、disk_tail 与全部 p1..p28（不含 p29 音乐区）+ manifest.json，目录结构 100% 兼容 verify.sh 与 restore.sh。',
-        modeEssential: '精简关键分区备份（约 55 MiB）',
+          '保存 boot0/1、分区表、全部系统分区（跳过音乐区）与 manifest.json，兼容 verify.sh 与 restore.sh。',
+        modeEssential: '精简备份（约 55 MiB）',
         modeEssentialDesc:
-          '仅备份单机校准区（pro_info、nvram、seccfg、nvp）与引导链（boot0/1、disk_head、ebr1、uboot、bootimg、recovery、misc）。',
-        startBackupBtn: '选择保存目录并开始备份',
-        startEssentialDlBtn: '开始精简备份（内存暂存）',
+          '仅备份单机校准区（pro_info、nvram、seccfg、nvp）与引导链分区。',
+        startBackupBtn: '选择目录并备份',
+        startEssentialDlBtn: '开始精简备份',
         cancelBtn: '取消',
-        skipBackupAck: '我已为这台设备完成过离线校验通过的完整备份（解锁写入 p8）',
-        readP8Btn: '从设备读取当前 p8（16 MiB）',
-        patchP8Btn: '在浏览器本地生成 bootui 补丁镜像',
-        flashP8Btn: '写入补丁 initrd 到设备（p8）',
+        skipBackupAck: '我已有此设备的校验备份（解锁写入 initrd）',
+        readP8Btn: '读取当前 initrd（16 MiB）',
+        patchP8Btn: '生成 bootui 补丁镜像',
+        flashP8Btn: '写入 initrd',
         dlStockP8: '下载原厂 bootimg.img',
-        dlPatchedP8: '下载 16 MiB 补丁镜像',
-        restoreP8Summary: '高级：从本地备份文件恢复原厂 bootimg.img（卸载 bootui）',
-        restoreP8Btn: '将选中的 16 MiB bootimg.img 写回 p8',
-        rootfsDropTitle: '点击选择或拖放 rootfs-a.ext4.gz / .ext4（可一并拖入 .sha256）',
+        dlPatchedP8: '下载补丁镜像',
+        restoreP8Summary: '高级：恢复原厂 bootimg.img（移除 bootui）',
+        restoreP8Btn: '写回原厂 bootimg.img',
+        rootfsDropTitle: '选择或拖入 rootfs-a.ext4.gz / .ext4（可附带 .sha256）',
         rootfsDropSub:
-          '支持从 GitHub Releases 或 GitHub Actions（rootfs.yml）下载的对应机型镜像，本地校验 ext4 与 Linux 3.10 兼容性',
-        onlineReleaseTitle: '或直接在线拉取官方 Release Rootfs',
-        onlineReleaseBtn: '下载并校验此版本 Rootfs',
-        noOnlineRelease:
-          '当前尚无可直接在线拉取的正式 GitHub Release（或本地预览环境未启用 Pages 代理），请从上方链接下载 CI 构建产物后拖入下方区域。',
-        shaInputLabel: '可选：预期 SHA-256（核对压缩包完整性）',
-        slotLabel: '目标写入槽位（p27 /opt3/musicOS/）',
-        copyStandby: '同时复制一份到备用槽（首次安装推荐，双槽热备）',
-        setDefault: '设为默认启动槽（写入 /contents/musicOS/boot.default）',
-        flashRootfsBtn: '写入 Rootfs 到槽位',
-        rebootBtn: '立即重启 Walkman',
-        logSummary: '操作与传输日志',
+          '支持 GitHub Releases 或 Actions（rootfs.yml）产物，自动校验 ext4 与 Linux 3.10 兼容性',
+        onlineReleaseTitle: '或在线拉取 Release 镜像',
+        onlineReleaseBtn: '下载并校验',
+        noOnlineRelease: '暂无可在线拉取的正式 Release，请从上方链接下载后拖入下方。',
+        shaInputLabel: '预期 SHA-256（可选）',
+        slotLabel: '目标槽位（/opt3/musicOS/）',
+        copyStandby: '同时写入备用槽（首次安装推荐）',
+        setDefault: '设为默认启动槽（boot.default）',
+        flashRootfsBtn: '写入槽位',
+        rebootBtn: '重启 Walkman',
+        logSummary: '操作日志',
         copyLog: '复制日志',
         copied: '已复制',
       }
     : {
-        privacyTitle: '100% Local In-Browser over WebUSB — Zero Server Uploads',
-        privacyBody:
-          'This installer talks directly to your Walkman over WebUSB Root ADB inside your browser. Backups stream straight to your local disk and initrd patching runs locally in memory — nothing is ever uploaded. Note: WebUSB covers normal installation and updates over Root ADB (including stock diag mode); MediaTek Preloader (flash_tool) remains the hardware recovery path if the player cannot boot.',
         capWebUsb: 'WebUSB',
-        capFs: 'Direct Folder Streaming',
-        capHttps: 'Secure Context',
-        supported: 'Supported',
-        unsupported: 'Unavailable',
+        capFs: 'Folder API',
+        capHttps: 'HTTPS',
         browserWarn:
-          'WebUSB is not available in this browser. Open this page over HTTPS (or localhost) in a desktop Chromium-based browser (Chrome, Edge, Brave, or Chromium).',
-        prepSummary: 'Prerequisites: Entering Stock diag Mode & USB Permissions',
-        step1Title: '1. Connect Walkman (WebUSB Root ADB)',
-        step2Title: '2. Back Up & Verify Device Firmware',
-        step3Title: '3. Patch & Write initrd (p8 / bootui)',
-        step4Title: '4. Install musicOS Rootfs (p27 A/B Slot)',
-        step5Title: '5. Reboot into musicOS',
+          'WebUSB is unavailable in this browser. Open this page over HTTPS (or localhost) in a desktop Chromium browser (Chrome, Edge, Brave, or Chromium).',
+        prepSummary: 'Prerequisites (diag mode & USB permissions)',
+        step1Title: '1. Connect Walkman',
+        step2Title: '2. Back Up Firmware',
+        step3Title: '3. Patch & Write initrd',
+        step4Title: '4. Write Rootfs',
+        step5Title: '5. Reboot',
         connectBtn: 'Connect Walkman',
-        connectingBtn: 'Handshaking & probing device…',
+        connectingBtn: 'Connecting…',
         disconnectBtn: 'Disconnect',
         refreshBtn: 'Refresh',
-        enablePersistAdb: 'Enable Persistent ADB in Stock OS (AdbEnabler)',
-        persistAdbDone: 'Persistent stock ADB enabled (survives reboot into normal stock OS)',
-        modeFull: 'Full Firmware Backup (~2.3 GiB, Strongly Recommended)',
+        enablePersistAdb: 'Enable Persistent Stock ADB (AdbEnabler)',
+        persistAdbDone: 'Persistent stock ADB enabled.',
+        modeFull: 'Full Backup (~2.3 GiB, Recommended)',
         modeFullDesc:
-          'Streams boot0, boot1, disk_head, disk_tail, and all p1..p28 (skips p29 music) + manifest.json directly to a local folder. 100% compatible with verify.sh and restore.sh.',
-        modeEssential: 'Essential Calibration & Boot Backup (~55 MiB)',
+          'Streams boot0/1, partition table, all system partitions (skips music), and manifest.json. Compatible with verify.sh and restore.sh.',
+        modeEssential: 'Essential Backup (~55 MiB)',
         modeEssentialDesc:
-          'Backs up device-unique partitions (pro_info, nvram, seccfg, nvp) plus boot chain (boot0/1, disk_head, ebr1, uboot, bootimg, recovery, misc).',
-        startBackupBtn: 'Choose Backup Folder & Start Backup',
-        startEssentialDlBtn: 'Start Essential Backup (In-Memory)',
+          'Device-unique calibration (pro_info, nvram, seccfg, nvp) and boot chain partitions only.',
+        startBackupBtn: 'Choose Folder & Back Up',
+        startEssentialDlBtn: 'Start Essential Backup',
         cancelBtn: 'Cancel',
-        skipBackupAck:
-          'I already have a verified full backup for this exact Walkman (unlock p8 write)',
-        readP8Btn: 'Read Current p8 from Device (16 MiB)',
-        patchP8Btn: 'Generate Patched bootui initrd Locally',
-        flashP8Btn: 'Write Patched initrd to Walkman (p8)',
+        skipBackupAck: 'I already have a verified backup for this Walkman (unlock initrd write)',
+        readP8Btn: 'Read Current initrd (16 MiB)',
+        patchP8Btn: 'Patch initrd',
+        flashP8Btn: 'Write initrd',
         dlStockP8: 'Download Original bootimg.img',
-        dlPatchedP8: 'Download 16 MiB Patched Image',
-        restoreP8Summary: 'Advanced: Restore Original Stock bootimg.img (Remove bootui)',
-        restoreP8Btn: 'Flash Selected 16 MiB bootimg.img to p8',
-        rootfsDropTitle: 'Click to choose or drop rootfs-a.ext4.gz / .ext4 (plus optional .sha256)',
+        dlPatchedP8: 'Download Patched Image',
+        restoreP8Summary: 'Advanced: Restore stock bootimg.img (remove bootui)',
+        restoreP8Btn: 'Restore bootimg.img',
+        rootfsDropTitle: 'Select or drop rootfs-a.ext4.gz / .ext4 (optional .sha256)',
         rootfsDropSub:
-          'Accepts device-matched rootfs builds from GitHub Releases or GitHub Actions (rootfs.yml); validates ext4 superblock & Linux 3.10 feature flags locally',
-        onlineReleaseTitle: 'Or Fetch an Official Release Rootfs Directly',
-        onlineReleaseBtn: 'Download & Verify Release Rootfs',
-        noOnlineRelease:
-          'No published official GitHub Release rootfs is available via same-origin proxy yet (or running in local VitePress dev mode). Download a CI rootfs artifact from the links above and drop it below.',
-        shaInputLabel: 'Optional: Expected SHA-256 (verified against archive)',
-        slotLabel: 'Target Slot (p27 /opt3/musicOS/)',
+          'From GitHub Releases or Actions (rootfs.yml); validates ext4 and Linux 3.10 compatibility',
+        onlineReleaseTitle: 'Or download a Release image',
+        onlineReleaseBtn: 'Download & Verify',
+        noOnlineRelease: 'No online Release available yet. Download a build above and drop it below.',
+        shaInputLabel: 'Expected SHA-256 (optional)',
+        slotLabel: 'Target Slot (/opt3/musicOS/)',
         copyStandby: 'Also copy to standby slot (recommended for first install)',
-        setDefault: 'Set as default boot slot (/contents/musicOS/boot.default)',
-        flashRootfsBtn: 'Write Rootfs to Slot',
-        rebootBtn: 'Reboot Walkman Now',
-        logSummary: 'Live Activity & Transfer Log',
+        setDefault: 'Set as default slot (boot.default)',
+        flashRootfsBtn: 'Write to Slot',
+        rebootBtn: 'Reboot Walkman',
+        logSummary: 'Activity Log',
         copyLog: 'Copy Log',
         copied: 'Copied',
       }
@@ -848,8 +835,8 @@ async function handleRootfsFiles(fileList: FileList | File[]) {
     if (imgFile.size > 260 * 1024 * 1024) {
       throw new Error(
         isZh.value
-          ? '文件超过 260 MiB，请确认你选择的是 musicOS rootfs 镜像（.ext4.gz 约 35–60 MiB 或 .ext4 128 MiB）。'
-          : 'File exceeds 260 MiB. Select a musicOS rootfs image (~35–60 MiB .ext4.gz or 128 MiB .ext4).'
+          ? '文件超过 260 MiB，请选择 musicOS rootfs 镜像（.ext4.gz 或 128 MiB .ext4）。'
+          : 'File exceeds 260 MiB. Select a musicOS rootfs image (.ext4.gz or 128 MiB .ext4).'
       )
     }
     const bytes = new Uint8Array(await imgFile.arrayBuffer())
@@ -939,8 +926,8 @@ async function downloadOnlineRelease() {
       rootfsError.value = info.ext4.error || 'Invalid ext4 image'
     } else if (sha256CheckState.value === 'mismatch') {
       rootfsError.value = isZh.value
-        ? '下载的 Rootfs SHA-256 与 SHA256SUMS.txt 不匹配，已中止！'
-        : 'Downloaded rootfs SHA-256 does not match SHA256SUMS.txt!'
+        ? '下载的 Rootfs SHA-256 与 SHA256SUMS.txt 不符。'
+        : 'Downloaded rootfs SHA-256 does not match SHA256SUMS.txt.'
     }
     addLog(`Downloaded & inspected ${asset.name} (sha256=${info.rawSha256.slice(0, 16)}…)`)
   } catch (err) {
@@ -955,8 +942,8 @@ async function writeRootfsToDevice() {
   if (!adbConn || !deviceInfo.value || !rootfsInfo.value) return
   if (sha256CheckState.value === 'mismatch') {
     rootfsError.value = isZh.value
-      ? 'SHA-256 校验不匹配，拒绝写入设备！'
-      : 'SHA-256 mismatch — refusing to flash!'
+      ? 'SHA-256 不匹配，已取消写入。'
+      : 'SHA-256 mismatch. Write aborted.'
     return
   }
   rootfsError.value = ''
@@ -1016,14 +1003,11 @@ async function copyLogs() {
     <!-- Compact Top Status & Capability Strip -->
     <div class="wi-topbar">
       <div class="wi-topbar-left">
-        <span class="wi-local-tag">
-          🔒 {{ isZh ? '100% 本地 WebUSB 处理 · 绝不上传镜像' : '100% Local WebUSB · Zero Uploads' }}
-        </span>
         <span v-if="connected && deviceInfo" class="wi-pill" :class="deviceInfo.isRoot ? 'ok' : 'warn'">
           {{ deviceInfo.modelLabel }} · {{ deviceInfo.env }} · uid={{ deviceInfo.uid }}
         </span>
         <span v-else class="wi-pill neutral">
-          {{ isZh ? '未连接设备' : 'Not Connected' }}
+          {{ isZh ? '未连接' : 'Not Connected' }}
         </span>
       </div>
       <div class="wi-caps">
@@ -1102,8 +1086,8 @@ async function copyLogs() {
         <p class="wi-step-desc">
           {{
             isZh
-              ? '将处于原厂 diag 模式或已装 musicOS 的 Walkman 通过 USB 连接电脑，点击下方按钮建立浏览器直连（需先执行 adb kill-server）。'
-              : 'Plug in your Walkman in stock diag mode (or running musicOS) and click below to connect directly over WebUSB (stop any local adb server first).'
+              ? '将处于原厂 diag 模式或 musicOS 的 Walkman 接入 USB 后点击连接（如运行过 adb，先执行 adb kill-server）。'
+              : 'Plug in your Walkman in stock diag mode or musicOS over USB (stop any local adb server with adb kill-server first).'
           }}
         </p>
 
@@ -1211,34 +1195,28 @@ async function copyLogs() {
           <div class="wi-prep-body" v-if="isZh">
             <ol>
               <li>
-                <strong>在 Walkman 上进入 Root ADB</strong>（无需电脑工具）：在原厂系统打开
-                <strong>设置 → 设备信息（Unit Information）</strong>，拨开侧面 <strong>HOLD</strong>，按顺序按
-                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>，再关闭
-                <strong>HOLD</strong> 自动重启进入带 Root ADB 的 <code>diag</code> 模式（完整图文见
-                <a href="/zh/modding/enable-adb">激活 Root ADB</a>）。如已安装 musicOS，直接插线即可。
+                <strong>进入 Root ADB</strong>：原厂系统打开<strong>设置 → 设备信息（Unit Information）</strong>，打开 <strong>HOLD</strong>，依次按
+                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>，关闭 <strong>HOLD</strong> 重启进入 <code>diag</code> 模式（见<a href="/zh/modding/enable-adb">激活 Root ADB</a>）。已装 musicOS 直接插线即可。
               </li>
               <li>
-                <strong>释放本机 ADB 占用</strong>：如本机跑过 <code>adb</code>，先执行 <code>adb kill-server</code>。
+                <strong>释放本机 ADB</strong>：如已启动 <code>adb</code>，先执行 <code>adb kill-server</code>。
               </li>
               <li>
-                <strong>系统 USB 权限</strong>：Linux 添加 Sony <code>054c</code> udev 规则（<a href="/zh/modding/host-setup">配置方法</a>）；Windows 如权限报错用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> 给 <code>ADB Interface</code> 装 <code>WinUSB</code>；macOS 即插即用。
+                <strong>USB 权限</strong>：Linux 配置 <code>054c</code> udev 规则（<a href="/zh/modding/host-setup">主机准备</a>）；Windows 用 <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> 为 <code>ADB Interface</code> 装 <code>WinUSB</code>；macOS 无需配置。
               </li>
             </ol>
           </div>
           <div class="wi-prep-body" v-else>
             <ol>
               <li>
-                <strong>Enable Root ADB on the Walkman</strong> (no PC tools needed): in stock Sony OS open
-                <strong>Settings → Other → Unit Information</strong>, slide <strong>HOLD ON</strong>, press
-                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>, then slide
-                <strong>HOLD OFF</strong> to reboot into built-in <code>diag</code> mode (screenshots in
-                <a href="/modding/enable-adb">Enabling Root ADB</a>). If already running musicOS, just plug in USB.
+                <strong>Root ADB</strong>: in stock OS open <strong>Settings → Other → Unit Information</strong>, slide <strong>HOLD ON</strong>, press
+                <code>Vol+ ×5</code> → <code>Vol- ×5</code> → <code>Prev ×3</code> → <code>Play ×1</code> → <code>Next ×3</code>, then slide <strong>HOLD OFF</strong> to reboot into <code>diag</code> mode (<a href="/modding/enable-adb">guide</a>). On musicOS, just plug in USB.
               </li>
               <li>
-                <strong>Release local ADB daemon</strong>: if you ran <code>adb</code> locally, stop it with <code>adb kill-server</code>.
+                <strong>Release local ADB</strong>: run <code>adb kill-server</code> if local <code>adb</code> is running.
               </li>
               <li>
-                <strong>OS USB permissions</strong>: Linux needs a Sony <code>054c</code> udev rule (<a href="/modding/host-setup">Host Setup</a>); Windows users bind <code>WinUSB</code> to <code>ADB Interface</code> with <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>; macOS works out of the box.
+                <strong>USB permissions</strong>: Linux needs a <code>054c</code> udev rule (<a href="/modding/host-setup">Host Setup</a>); Windows needs <code>WinUSB</code> on <code>ADB Interface</code> via <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a>; macOS works directly.
               </li>
             </ol>
           </div>
@@ -1296,7 +1274,7 @@ async function copyLogs() {
             class="wi-btn secondary"
             @click="downloadEssentialInMemory"
           >
-            ⬇ {{ isZh ? '下载 bootimg.img 与 manifest.json' : 'Download bootimg.img & manifest.json' }}
+            {{ isZh ? '下载 bootimg.img 与 manifest.json' : 'Download bootimg.img & manifest.json' }}
           </button>
         </div>
 
@@ -1333,8 +1311,8 @@ async function copyLogs() {
         <div v-if="backupResult" class="wi-ok-box">
           {{
             isZh
-              ? `备份已完成并逐分区通过设备端 MD5 校验：${backupResult.folderName}。请另存副本到 NAS 或移动硬盘，也可使用 musicOS/tools/recovery/verify.sh 随时复验。`
-              : `Backup completed and MD5-verified against device: ${backupResult.folderName}. Copy it to external storage; you can re-verify anytime with musicOS/tools/recovery/verify.sh.`
+              ? `备份已完成并通过设备端 MD5 校验：${backupResult.folderName}。请另存副本，可用 verify.sh 随时复验。`
+              : `Backup verified via device MD5: ${backupResult.folderName}. Keep an off-device copy; re-verify anytime with verify.sh.`
           }}
         </div>
 
@@ -1361,9 +1339,9 @@ async function copyLogs() {
         </div>
 
         <div class="wi-overlay-bar" v-if="overlayManifest">
-          <span class="wi-badge ok">{{ isZh ? 'bootui 补丁组件就绪' : 'bootui overlay ready' }}</span>
-          <code>git={{ overlayManifest.git_rev }}</code>
-          <span class="wi-muted">({{ activeModel.toUpperCase() }} · SHA-256)</span>
+          <span class="wi-badge ok">{{ isZh ? 'bootui 组件就绪' : 'bootui overlay ready' }}</span>
+          <code>{{ overlayManifest.git_rev }}</code>
+          <span class="wi-muted">{{ activeModel.toUpperCase() }} · SHA-256</span>
         </div>
         <div v-else-if="overlayManifestError" class="wi-error">{{ overlayManifestError }}</div>
 
@@ -1376,9 +1354,9 @@ async function copyLogs() {
           >
             {{
               readingP8
-                ? `${isZh ? '正在读取 p8' : 'Reading p8'} (${p8ReadPct}%)…`
+                ? `${isZh ? '读取中' : 'Reading'} (${p8ReadPct}%)…`
                 : p8RawBytes
-                  ? (isZh ? '重新读取当前 p8' : 'Re-read Current p8')
+                  ? (isZh ? '重新读取 initrd' : 'Re-read initrd')
                   : t.readP8Btn
             }}
           </button>
@@ -1388,7 +1366,7 @@ async function copyLogs() {
             :disabled="!p8RawBytes || !overlayManifest || isBusy"
             @click="generatePatchedP8"
           >
-            {{ p8Patching ? (isZh ? '本地打包中…' : 'Patching locally…') : t.patchP8Btn }}
+            {{ p8Patching ? (isZh ? '打包中…' : 'Patching…') : t.patchP8Btn }}
           </button>
           <button
             v-if="p8RawBytes"
@@ -1396,18 +1374,18 @@ async function copyLogs() {
             class="wi-btn secondary sm"
             @click="triggerDownload(p8RawBytes, `bootimg-${activeModel}-stock.img`)"
           >
-            ⬇ {{ t.dlStockP8 }}
+            {{ t.dlStockP8 }}
           </button>
         </div>
 
         <div v-if="p8Inspect" class="wi-meta-grid">
           <div>
-            <span class="wi-k">{{ isZh ? '当前 p8 状态' : 'Current p8 State' }}</span>
+            <span class="wi-k">{{ isZh ? '当前状态' : 'Current State' }}</span>
             <span class="wi-v">
               {{
                 p8Inspect.state === 'stock'
-                  ? (isZh ? '纯净原厂 Sony ramdisk' : 'Pristine stock Sony ramdisk')
-                  : (isZh ? '已含 musicOS bootui（可幂等更新）' : 'Existing musicOS bootui (idempotent update)')
+                  ? (isZh ? '原厂 ramdisk' : 'Stock ramdisk')
+                  : (isZh ? '已含 musicOS bootui（可更新）' : 'musicOS bootui (updatable)')
               }}
             </span>
           </div>
@@ -1416,11 +1394,11 @@ async function copyLogs() {
             <span class="wi-v">{{ p8Inspect.detectedModelHint }} · <code>{{ p8Inspect.pageSize }} B</code></span>
           </div>
           <div>
-            <span class="wi-k">{{ isZh ? '内核大小 / MTK Gap' : 'Kernel / MTK Gap' }}</span>
+            <span class="wi-k">{{ isZh ? '内核大小 / MTK 头' : 'Kernel / MTK Header' }}</span>
             <span class="wi-v"><code>{{ formatBytes(p8Inspect.kernelSize) }}</code> / <code>{{ p8Inspect.gapSize }} B</code></span>
           </div>
           <div>
-            <span class="wi-k">{{ isZh ? '原 p8 MD5' : 'Source p8 MD5' }}</span>
+            <span class="wi-k">{{ isZh ? '原镜像 MD5' : 'Source MD5' }}</span>
             <span class="wi-v"><code class="wi-hash">{{ p8RawMd5 }}</code></span>
           </div>
         </div>
@@ -1428,15 +1406,15 @@ async function copyLogs() {
         <div v-if="p8ModelMismatch" class="wi-warn">
           {{
             isZh
-              ? `警告：p8 镜像特征 (${p8Inspect?.detectedModelHint}) 与所选目标机型 (${activeModel}) 不一致，请先核对机型后再写入！`
-              : `Warning: p8 ramdisk signature (${p8Inspect?.detectedModelHint}) differs from target model (${activeModel}). Verify model before flashing!`
+              ? `镜像特征（${p8Inspect?.detectedModelHint}）与目标机型（${activeModel}）不符，请核对后再写入。`
+              : `Image signature (${p8Inspect?.detectedModelHint}) differs from target model (${activeModel}). Verify before flashing.`
           }}
         </div>
 
         <div v-if="p8PatchResult" class="wi-patch-ready">
           <div class="wi-meta-grid">
             <div>
-              <span class="wi-k">{{ isZh ? '生成镜像大小（未补零 / 刷写）' : 'Patched Size (unpadded / flash)' }}</span>
+              <span class="wi-k">{{ isZh ? '补丁大小（未补零 / 刷写）' : 'Patched Size (unpadded / flash)' }}</span>
               <span class="wi-v"><code>{{ formatBytes(p8PatchResult.unpaddedSize) }} / 16.00 MiB</code></span>
             </div>
             <div>
@@ -1452,22 +1430,22 @@ async function copyLogs() {
               :disabled="!canFlashP8"
               @click="writePatchedP8ToDevice"
             >
-              {{ p8Flashing ? (isZh ? '正在安全写入并回读校验 p8…' : 'Flashing & verifying p8…') : t.flashP8Btn }}
+              {{ p8Flashing ? (isZh ? '写入并校验中…' : 'Flashing & verifying…') : t.flashP8Btn }}
             </button>
             <button
               type="button"
               class="wi-btn secondary"
               @click="triggerDownload(p8PatchResult.padded16mImage, `boot-initramfs-${activeModel}-16m.img`)"
             >
-              ⬇ {{ t.dlPatchedP8 }}
+              {{ t.dlPatchedP8 }}
             </button>
           </div>
           <div v-if="!backupResult && !hasExistingBackupAck" class="wi-inline-notice">
             <span>
               {{
                 isZh
-                  ? '请先在第 2 步完成备份（或勾选确认已有校验备份）后再解锁写入 p8。'
-                  : 'Complete Step 2 backup (or confirm an existing verified backup) to unlock writing p8.'
+                  ? '请先在第 2 步完成备份（或确认已有备份）以解锁写入。'
+                  : 'Complete Step 2 (or confirm an existing backup) to unlock writing.'
               }}
             </span>
             <button type="button" class="wi-btn secondary xs" @click="goToStep(2)">
@@ -1488,8 +1466,8 @@ async function copyLogs() {
         <div v-if="p8FlashedOk" class="wi-ok-box">
           {{
             isZh
-              ? 'p8（bootui initrd）已成功写入 /dev/block/mmcblk0p8 并通过整块回读 MD5 校验！'
-              : 'p8 (bootui initrd) written to /dev/block/mmcblk0p8 and verified via full read-back MD5!'
+              ? 'bootui initrd 已写入 /dev/block/mmcblk0p8 并通过回读 MD5 校验。'
+              : 'bootui initrd written to /dev/block/mmcblk0p8 and verified via read-back MD5.'
           }}
         </div>
 
@@ -1507,7 +1485,7 @@ async function copyLogs() {
             </button>
             <div v-if="restoreStockError" class="wi-error">{{ restoreStockError }}</div>
             <div v-if="restoreStockOk" class="wi-ok-box">
-              {{ isZh ? '原厂 bootimg.img 已写回 p8 并通过回读 MD5 校验。' : 'Original bootimg.img restored to p8 and verified.' }}
+              {{ isZh ? '原厂 bootimg.img 已恢复并通过回读校验。' : 'Original bootimg.img restored and verified.' }}
             </div>
           </div>
         </details>
@@ -1576,7 +1554,7 @@ async function copyLogs() {
           <div class="wi-drop-title">
             {{
               rootfsInspecting
-                ? `${isZh ? '正在本地校验 ext4 与计算哈希' : 'Inspecting ext4 & hashing locally'} (${rootfsInspectPct}%)…`
+                ? `${isZh ? '校验 ext4 并计算哈希' : 'Inspecting ext4 & hashing'} (${rootfsInspectPct}%)…`
                 : rootfsInfo?.fileName || t.rootfsDropTitle
             }}
           </div>
@@ -1626,8 +1604,8 @@ async function copyLogs() {
         <div v-if="rootfsModelMismatch" class="wi-warn">
           {{
             isZh
-              ? `警告：所选 Rootfs 文件名指向 ${rootfsInfo?.filenameModelHint.toUpperCase()}，与当前连接的 ${activeModel.toUpperCase()} 不一致！混刷会导致屏幕分辨率与内核模块不匹配。`
-              : `Warning: filename suggests ${rootfsInfo?.filenameModelHint.toUpperCase()}, which differs from connected device ${activeModel.toUpperCase()}! Flashing the wrong model breaks display geometry and kernel modules.`
+              ? `文件名指向 ${rootfsInfo?.filenameModelHint.toUpperCase()}，与已连接设备 ${activeModel.toUpperCase()} 不符。混刷会导致屏幕与内核模块不匹配。`
+              : `Filename suggests ${rootfsInfo?.filenameModelHint.toUpperCase()}, not ${activeModel.toUpperCase()}. Flashing the wrong model breaks display geometry and kernel modules.`
           }}
         </div>
 
@@ -1701,8 +1679,8 @@ async function copyLogs() {
         <div v-if="rootfsFlashedOk" class="wi-ok-box">
           {{
             isZh
-              ? `Rootfs 已成功写入 /opt3/musicOS/rootfs-${targetSlot}.ext4 并通过设备端 MD5 校验！`
-              : `Rootfs installed to /opt3/musicOS/rootfs-${targetSlot}.ext4 and verified on device via MD5!`
+              ? `Rootfs 已写入 /opt3/musicOS/rootfs-${targetSlot}.ext4 并通过设备端 MD5 校验。`
+              : `Rootfs written to /opt3/musicOS/rootfs-${targetSlot}.ext4 and verified via device MD5.`
           }}
         </div>
       </section>
@@ -1715,21 +1693,21 @@ async function copyLogs() {
 
         <ul class="wi-checklist">
           <li :class="{ done: stepDone[2] }">
-            <span>{{ stepDone[2] ? '✓' : '○' }} {{ isZh ? '设备固件备份已就绪' : 'Device firmware backup ready' }}</span>
+            <span>{{ stepDone[2] ? '✓' : '○' }} {{ isZh ? '固件备份' : 'Firmware backup' }}</span>
             <button v-if="!stepDone[2]" type="button" class="wi-link-btn" @click="goToStep(2)">
-              {{ isZh ? '去完成' : 'Open Step 2' }}
+              {{ isZh ? '去完成' : 'Step 2' }}
             </button>
           </li>
           <li :class="{ done: stepDone[3] }">
-            <span>{{ stepDone[3] ? '✓' : '○' }} {{ isZh ? 'p8（bootui initrd）已安装' : 'p8 (bootui initrd) installed' }}</span>
+            <span>{{ stepDone[3] ? '✓' : '○' }} {{ isZh ? 'bootui initrd' : 'bootui initrd' }}</span>
             <button v-if="!stepDone[3]" type="button" class="wi-link-btn" @click="goToStep(3)">
-              {{ isZh ? '去完成' : 'Open Step 3' }}
+              {{ isZh ? '去完成' : 'Step 3' }}
             </button>
           </li>
           <li :class="{ done: stepDone[4] }">
-            <span>{{ stepDone[4] ? '✓' : '○' }} {{ isZh ? 'p27 musicOS Rootfs 槽位已就绪' : 'p27 musicOS rootfs slot ready' }}</span>
+            <span>{{ stepDone[4] ? '✓' : '○' }} {{ isZh ? 'musicOS Rootfs 槽位' : 'musicOS rootfs slot' }}</span>
             <button v-if="!stepDone[4]" type="button" class="wi-link-btn" @click="goToStep(4)">
-              {{ isZh ? '去完成' : 'Open Step 4' }}
+              {{ isZh ? '去完成' : 'Step 4' }}
             </button>
           </li>
         </ul>
@@ -1741,26 +1719,26 @@ async function copyLogs() {
             :disabled="!connected || !deviceInfo?.isRoot || isBusy"
             @click="doReboot"
           >
-            {{ rebooting ? (isZh ? '正在发送重启指令…' : 'Rebooting…') : t.rebootBtn }}
+            {{ rebooting ? (isZh ? '重启中…' : 'Rebooting…') : t.rebootBtn }}
           </button>
         </div>
 
         <div v-if="rebootSent" class="wi-ok-box">
           {{
             isZh
-              ? '已发送重启指令！开机后你将看到 musicOS boot menu，倒计时结束（或点击屏幕）即可进入 musicOS。'
-              : 'Reboot command sent! You should now see the musicOS boot menu and boot straight into musicOS.'
+              ? '已发送重启指令。开机后进入 bootui 菜单，倒计时结束即可启动 musicOS。'
+              : 'Reboot sent. The device will open bootui and boot into musicOS.'
           }}
         </div>
 
         <div class="wi-note-box">
           <template v-if="isZh">
-            <strong>关于 <code>diag</code> 诊断模式的提示：</strong>
-            刷入 <code>p8</code> 后重启会先进入 <code>bootui</code> 菜单，可直接启动 musicOS；若以后在 <code>bootui</code> 中切回原厂 Sony 系统时仍进入 <code>Diagnosis APP</code>，在诊断菜单里选 <code>Reboot → Reboot (normal) → Next（[OK]）→ Play/Pause</code> 即可恢复正常原厂界面。
+            <strong>退出 <code>diag</code> 模式：</strong>
+            若之后从 <code>bootui</code> 启动原厂系统仍进入 <code>Diagnosis APP</code>，选择 <code>Reboot → Reboot (normal) → Next（[OK]）→ Play/Pause</code> 即可恢复正常原厂界面。
           </template>
           <template v-else>
-            <strong>Note on <code>diag</code> mode:</strong>
-            After flashing <code>p8</code>, rebooting brings up <code>bootui</code> so you can boot straight into musicOS. If you later boot Stock Sony from <code>bootui</code> and still land in <code>Diagnosis APP</code>, exit normally via <code>Reboot → Reboot (normal) → Next ([OK]) → Play/Pause</code>.
+            <strong>Exiting <code>diag</code> mode:</strong>
+            If booting Stock Sony from <code>bootui</code> still opens <code>Diagnosis APP</code>, select <code>Reboot → Reboot (normal) → Next ([OK]) → Play/Pause</code>.
           </template>
         </div>
       </section>

@@ -13,7 +13,7 @@
 
 <div class="shot-row">
   <figure>
-    <img src="/images/usbdac-streaming.png" alt="USB DAC 播放状态与实时波形" />
+    <img src="/images/usbdac-streaming-zh.png" alt="USB DAC 播放状态与实时波形" />
     <figcaption>USB DAC 工作界面：96 kHz / 24-bit PCM、实时波形、电平表与欠载计数。</figcaption>
   </figure>
 </div>

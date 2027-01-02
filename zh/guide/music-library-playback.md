@@ -15,24 +15,24 @@
 
 ## 主页、队列与硬件 EQ
 
-默认前端 `musicos-shell` 的主页由上方播放卡和下方 6 宫格入口（`播放列表`、`音乐库`、`文件`、`蓝牙`、`均衡器`、`设置`）组成：
+默认前端 `musicos-shell` 的主页由上方播放卡和下方可自定义排序/隐藏的快捷入口网格（默认展示 `播放列表`、`音乐库`、`文件`、`蓝牙`、`可视化`、`设置`，下拉还有 `声音`、`USB DAC`、`USB 存储`、`API & MCP` 等入口）组成：
 
 - **上下拉动**：在播放区上下滑动可切换大封面展开态或迷你控制栏。
 - **音量与耳机口**：点状态栏音量或按侧边音量键呼出音量弹窗（`0..120` 硬件 DAC 步进）。插入 **4.4 mm BTL** 或 **3.5 mm SE** 自动切换路由与记忆增益，拔出自动暂停播放。
-- **硬件 5 段 PEQ**：点主页 `均衡器` 进入，支持通用/专业双视图、按耳机保存多套档案，直接写入 CXD3778GF 硬件 tone RAM。
+- **硬件 5 段 PEQ**：进入 `声音 → 均衡器`，可按频段调整频率、增益、Q 值与滤波器形状、按耳机保存多套档案，并直接写入 CXD3778GF 硬件 tone RAM。
 
 <div class="shot-row">
   <figure>
-    <img src="/images/home-compact.png" alt="musicOS 默认主页" />
-    <figcaption>默认主页：上方正在播放控制区 + 下方六宫格主菜单。</figcaption>
+    <img src="/images/home-compact-zh.png" alt="musicOS 默认主页" />
+    <figcaption>默认主页：上方正在播放控制区 + 下方快捷入口网格。</figcaption>
   </figure>
   <figure>
-    <img src="/images/now-playing.png" alt="正在播放队列页" />
-    <figcaption>当前播放队列列表，高亮显示正在播放曲目与进度。</figcaption>
+    <img src="/images/now-playing-zh.png" alt="正在播放队列页" />
+    <figcaption>当前播放队列列表，带专辑封面缩略图与当前曲目高亮。</figcaption>
   </figure>
   <figure>
-    <img src="/images/eq-pro.png" alt="硬件 5 段参数均衡器专业视图" />
-    <figcaption>硬件 5 段 PEQ 专业视图：实时频响曲线与自动 Preamp 补偿。</figcaption>
+    <img src="/images/eq-pro-zh.png" alt="硬件 5 段参数均衡器" />
+    <figcaption>硬件 5 段参数 EQ：实时频响曲线、分频段调节与耳机档案切换。</figcaption>
   </figure>
 </div>
 

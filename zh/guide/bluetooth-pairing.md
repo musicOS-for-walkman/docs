@@ -11,7 +11,7 @@ musicOS 同时支持 **蓝牙发射（A2DP Source）** 连接无线耳机/音箱
 
 <div class="shot-row">
   <figure>
-    <img src="/images/bt-connected.png" alt="蓝牙已连接耳机界面" />
+    <img src="/images/bt-connected-zh.png" alt="蓝牙已连接耳机界面" />
     <figcaption>蓝牙页面：展示当前已连接设备、协商编码、已配对列表与扫描按钮。</figcaption>
   </figure>
 </div>

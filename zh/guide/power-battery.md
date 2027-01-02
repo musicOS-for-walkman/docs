@@ -9,11 +9,11 @@
 
 <div class="shot-row">
   <figure>
-    <img src="/images/settings-power.png" alt="电源管理设置页面" />
-    <figcaption><code>设置 → 电源管理</code>：空闲关机、低电量关机阈值与实验性自动休眠。</figcaption>
+    <img src="/images/settings-power-zh.png" alt="电源管理设置页面" />
+    <figcaption><code>设置 → 电源管理</code>：空闲关机、低电量关机阈值、实验性自动休眠与电池百分比开关。</figcaption>
   </figure>
   <figure>
-    <img src="/images/power-dialog.png" alt="长按电源键弹窗" />
+    <img src="/images/power-dialog-zh.png" alt="长按电源键弹窗" />
     <figcaption>长按电源键 1.5 秒呼出的关机/重启对话框。</figcaption>
   </figure>
 </div>

@@ -60,79 +60,68 @@ const overlayCache = new Map<string, OverlayFileInput[]>()
 const t = computed(() =>
   isZh.value
     ? {
-        privacyTitle: '100% 浏览器本地处理 — 绝不上传磁盘镜像到任何服务器',
-        privacyBody:
-          '你拖入的 bootimg.img 仅在当前浏览器本地内存中完成解包、补丁与重打包，绝不会上传到任何服务器。页面加载后即可断开网络离线使用，也可以打开浏览器 DevTools → Network 核实零上传请求。',
-        step1: '1. 选择 Walkman 机型',
-        step2: '2. 选择或拖入原厂 initrd 备份镜像（bootimg.img）',
-        step3: '3. 本地生成补丁镜像',
-        dropTitle: '点击选择或将 bootimg.img 拖放到此处',
-        dropSub: '支持从全机备份获取的 parts/bootimg.img（≤ 16 MiB），也支持已补丁的旧版 musicOS initrd',
-        overlayReady: '补丁组件就绪',
-        overlayLoading: '正在加载 initrd 补丁组件清单…',
-        stateStock: '纯净原厂 Sony ramdisk',
-        stateMusicos: '已含 musicOS 补丁的 ramdisk（将保留 /init.real 幂等更新）',
-        modelMismatch:
-          '警告：从镜像特征检测到机型疑似为 {detected}，与当前所选机型不一致，请仔细核对后再刷入！',
-        patchBtn: '在浏览器本地生成 initrd 补丁镜像',
-        patchingBtn: '正在本地解包、补丁并重打包…',
+        step1: '1. 选择机型',
+        step2: '2. 选择 bootimg.img',
+        step3: '3. 生成镜像',
+        dropTitle: '选择或拖入 bootimg.img',
+        dropSub: '原厂 parts/bootimg.img 或旧版 musicOS 镜像（≤ 16 MiB）',
+        overlayReady: '组件就绪',
+        overlayLoading: '加载补丁清单…',
+        stateStock: '原厂 ramdisk',
+        stateMusicos: '已含 musicOS 补丁（保留 /init.real）',
+        modelMismatch: '镜像特征为 {detected}，与所选机型不符，请核对后再刷写。',
+        patchBtn: '生成补丁镜像',
+        patchingBtn: '处理中…',
         download16m: '下载 16 MiB 刷写镜像',
         downloadUnpadded: '下载未补零镜像',
         copied: '已复制',
         copy: '复制',
-        flashTitle: '刷入命令参考（Preloader 模式）',
-        flashHint:
-          '先在主机运行下方命令等待连接，再将 Walkman 彻底关机，按住「音量- + 播放/暂停」不放并插入 USB：',
-        opsTitle: '本次本地执行的补丁步骤',
+        flashTitle: '刷写命令（Preloader）',
+        flashHint: '在电脑运行命令后，将 Walkman 关机，按住「音量− + 播放/暂停」接入 USB：',
+        opsTitle: '补丁详情',
         metaPage: '页大小',
         metaKernel: '内核大小',
         metaGap: 'MTK ROOTFS 头',
-        metaEntries: 'CPIO 条目数',
+        metaEntries: 'CPIO 条目',
         metaState: '镜像状态',
         metaDetect: '机型特征',
-        metaKernelSha: '内核 SHA-256（原样保留）',
-        outSize: '未补零 / 刷写镜像大小',
-        outRamdisk: '新 Ramdisk（gzip / cpio）',
-        outSha: '16 MiB 镜像 SHA-256',
-        outMd5: '16 MiB 镜像 MD5',
+        metaKernelSha: '内核 SHA-256',
+        outSize: '未补零 / 刷写大小',
+        outRamdisk: 'Ramdisk（gzip / cpio）',
+        outSha: '16 MiB SHA-256',
+        outMd5: '16 MiB MD5',
       }
     : {
-        privacyTitle: '100% Local In-Browser Processing — Zero Server Uploads',
-        privacyBody:
-          'Your bootimg.img disk image is NEVER uploaded to any server. All unpacking, CPIO patching, gzip recompression, and 16 MiB repacking run strictly inside your browser memory. After the page loads, you can even go offline and inspect DevTools → Network to confirm zero upload traffic.',
-        step1: '1. Select Walkman Model',
-        step2: '2. Choose or Drop Your Stock initrd Backup (bootimg.img)',
-        step3: '3. Patch & Download Locally',
-        dropTitle: 'Click to choose or drag & drop bootimg.img here',
-        dropSub:
-          'Accepts stock parts/bootimg.img (≤ 16 MiB) or an existing musicOS initrd image for idempotent updates',
-        overlayReady: 'Patch payload ready',
-        overlayLoading: 'Loading initrd patch payload manifest…',
-        stateStock: 'Pristine stock Sony ramdisk',
-        stateMusicos: 'Existing musicOS ramdisk (will preserve /init.real idempotently)',
-        modelMismatch:
-          'Warning: ramdisk signatures look like {detected}, which differs from your selected model. Double-check before flashing!',
-        patchBtn: 'Patch initrd Locally in Browser',
-        patchingBtn: 'Patching & repacking locally…',
-        download16m: 'Download 16 MiB Flash Image',
-        downloadUnpadded: 'Download Unpadded Image',
+        step1: '1. Model',
+        step2: '2. Input Image',
+        step3: '3. Patch & Download',
+        dropTitle: 'Select or drop bootimg.img',
+        dropSub: 'Stock parts/bootimg.img or existing musicOS image (≤ 16 MiB)',
+        overlayReady: 'Ready',
+        overlayLoading: 'Loading overlay manifest…',
+        stateStock: 'Stock ramdisk',
+        stateMusicos: 'Patched musicOS ramdisk (keeps /init.real)',
+        modelMismatch: 'Image matches {detected}, not the selected model. Check before flashing.',
+        patchBtn: 'Patch Image',
+        patchingBtn: 'Patching…',
+        download16m: 'Download 16 MiB Image',
+        downloadUnpadded: 'Download Unpadded',
         copied: 'Copied',
         copy: 'Copy',
-        flashTitle: 'Flash Command (MediaTek Preloader)',
-        flashHint:
-          'Start the command on your host first, then power off the Walkman completely, hold Volume - + Play/Pause, and plug in USB:',
-        opsTitle: 'Local Patch Operations Performed',
+        flashTitle: 'Flash Command (Preloader)',
+        flashHint: 'Run the command, power off the Walkman, then hold Volume − + Play/Pause while plugging in USB:',
+        opsTitle: 'Patch Details',
         metaPage: 'Page Size',
         metaKernel: 'Kernel Size',
-        metaGap: 'MTK ROOTFS Gap',
+        metaGap: 'MTK ROOTFS Header',
         metaEntries: 'CPIO Entries',
-        metaState: 'Ramdisk State',
+        metaState: 'State',
         metaDetect: 'Detected Model',
-        metaKernelSha: 'Kernel SHA-256 (preserved verbatim)',
-        outSize: 'Unpadded / Flash Image Size',
-        outRamdisk: 'New Ramdisk (gzip / cpio)',
-        outSha: '16 MiB Image SHA-256',
-        outMd5: '16 MiB Image MD5',
+        metaKernelSha: 'Kernel SHA-256',
+        outSize: 'Unpadded / Flash Size',
+        outRamdisk: 'Ramdisk (gzip / cpio)',
+        outSha: '16 MiB SHA-256',
+        outMd5: '16 MiB MD5',
       }
 )
 
@@ -187,8 +176,8 @@ async function handleFile(file: File | undefined) {
 
   if (file.size > 32 * 1024 * 1024) {
     inspectError.value = isZh.value
-      ? '文件超过 32 MiB，请确认你选择的是 p8（bootimg.img，通常为 16 MiB）而非整盘备份。'
-      : 'File exceeds 32 MiB. Please select your p8 / bootimg.img (normally 16 MiB), not a full eMMC dump.'
+      ? '文件超过 32 MiB，请选择 initrd 镜像（bootimg.img，通常为 16 MiB）。'
+      : 'File exceeds 32 MiB. Select your initrd image (bootimg.img, normally 16 MiB).'
     return
   }
 
@@ -288,11 +277,6 @@ async function copyText(key: string, text: string) {
 
 <template>
   <div class="p8-tool">
-    <div class="p8-privacy">
-      <div class="p8-privacy-title">🔒 {{ t.privacyTitle }}</div>
-      <p class="p8-privacy-body">{{ t.privacyBody }}</p>
-    </div>
-
     <div class="p8-card">
       <div class="p8-step-title">{{ t.step1 }}</div>
       <div class="p8-models">
@@ -303,7 +287,7 @@ async function copyText(key: string, text: string) {
           @click="selectedDevice = 'zx300a'; result = null"
         >
           <strong>Sony NW-ZX300A</strong>
-          <span>480 × 800 (`PANEL_H=800`)</span>
+          <span>480 × 800</span>
         </button>
         <button
           type="button"
@@ -312,14 +296,14 @@ async function copyText(key: string, text: string) {
           @click="selectedDevice = 'wm1a'; result = null"
         >
           <strong>Sony NW-WM1A</strong>
-          <span>480 × 854 (`PANEL_H=854`)</span>
+          <span>480 × 854</span>
         </button>
       </div>
       <div class="p8-overlay-bar" v-if="manifest">
         <span class="p8-badge-ok">{{ t.overlayReady }}</span>
-        <code>git={{ manifest.git_rev }}</code>
+        <code>{{ manifest.git_rev }}</code>
         <span class="p8-muted">
-          ({{ manifest.common.length + (manifest.devices[selectedDevice]?.files.length ?? 0) }} {{ isZh ? '个文件，SHA-256 校验' : 'files, SHA-256 verified' }})
+          {{ manifest.common.length + (manifest.devices[selectedDevice]?.files.length ?? 0) }} {{ isZh ? '个文件 · SHA-256 已校验' : 'files · SHA-256 verified' }}
         </span>
       </div>
       <div class="p8-error" v-else-if="manifestError">{{ manifestError }}</div>
@@ -373,7 +357,7 @@ async function copyText(key: string, text: string) {
         </div>
       </div>
 
-      <div v-if="modelMismatchText" class="p8-warn">⚠️ {{ modelMismatchText }}</div>
+      <div v-if="modelMismatchText" class="p8-warn">{{ modelMismatchText }}</div>
     </div>
 
     <div class="p8-card">
@@ -396,7 +380,7 @@ async function copyText(key: string, text: string) {
             class="p8-dl-btn"
             @click="triggerDownload(result.padded16mImage, outFileName16m)"
           >
-            ⬇ {{ t.download16m }} ({{ outFileName16m }})
+            {{ t.download16m }} ({{ outFileName16m }})
           </button>
           <button
             type="button"
@@ -466,24 +450,6 @@ async function copyText(key: string, text: string) {
   flex-direction: column;
   gap: 16px;
   margin: 20px 0;
-}
-.p8-privacy {
-  border: 1px solid var(--vp-c-green-2, #10b981);
-  background: var(--vp-c-green-soft, rgba(16, 185, 129, 0.1));
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-.p8-privacy-title {
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--vp-c-text-1);
-  margin-bottom: 6px;
-}
-.p8-privacy-body {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--vp-c-text-2);
 }
 .p8-card {
   border: 1px solid var(--vp-c-divider);

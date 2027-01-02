@@ -136,6 +136,23 @@ Drop-in 确认（`dsp.addon_decide`）与设置页直接卸载（`dsp.addon_remo
 
 ---
 
+## 可选社区插件：DSEE HX 与黑胶唱片处理器
+
+musicOS 本体**不包含**任何索尼私有软件或音效库。如果希望在 musicOS 下继续使用原厂的 **DSEE HX** 和 **黑胶唱片处理器（Vinyl Processor）**，可以安装独立的非官方社区插件 **[sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge)**——它通过标准外部 DSP 插件协议，直接调用你播放器原厂分区上本就存在的音频库来运行这两项音效。
+
+> **免责声明**：`sony-dsp-bridge` 为非官方社区项目，**与索尼无任何制作、关联或背书关系**。仓库中不包含任何索尼二进制文件或调音参数，仅在你的设备原厂分区已有对应库文件时生效。
+
+| 音效 | 支持输入与路由 | 输出采样率 | 可选模式 |
+|---|---|---|---|
+| **DSEE HX** | `44.1 / 48 kHz`，有线耳机接口（`3.5 mm / 4.4 mm`） | `176.4 / 192 kHz`（4x 升频） | `Standard`、`Female Vocal`、`Male Vocal`、`Percussion`、`Strings` |
+| **黑胶唱片处理器（Vinyl Processor）** | `44.1 – 192 kHz`，有线耳机接口（`3.5 mm / 4.4 mm`） | 原采样率（`1x`） | `Standard`、`Arm Resonance`、`Turntable`、`Surface Noise` |
+
+- **固件版本白名单**：`sony-dsp-bridge` 只会加载经过验证的原厂库版本（目前支持 **NW-ZX300A 2.02** 与 **NW-WM1A / WM1Z 3.02**）；遇到未验证的版本时，效果会显示为不可用，音频原样直通。
+- **安装方式**：按 [musicOS-for-walkman/sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge) 的说明构建 `dsp-stock-dsp.tar.gz`，放入内置存储的 `musicOS/addons/` 目录并在设备屏幕确认安装，随后在 **`设置 → 声音 → 音效 / DSP`** 中选择 **Stock DSP Bridge (unofficial)** 即可使用。
+- **隔离与卸载**：该插件同样运行在低权限隔离的 DSP 子进程中，异常崩溃或超时会自动回退直通；卸载可直接在设置页点击 **卸载此插件**，或放入 `musicOS/addons/dsp-stock-dsp.remove` 标记文件确认移除。
+
+---
+
 ## 进程隔离与异常回退
 
 - **低权限隔离进程**：所有 DSP 插件均以独立进程运行在无特权用户 **`musicos-dsp`（UID/GID `3021`）** 下，且**零附加组**（无法访问 `AF_INET` 网络、无法访问 `/dev/snd/*` ALSA 声卡、无法连接 `/run/musicos/core.sock`），同时施加 `RLIMIT_NOFILE = 64`、环境变量净化，以及拒绝符号链接和全局可写可执行文件的校验。这些 Linux 权限隔离可显著缩小故障影响面，但**不构成**完整的内核安全沙箱（原厂 Linux 3.10.26 缺少现代 seccomp / namespace 沙箱）。
@@ -178,4 +195,4 @@ Drop-in 确认（`dsp.addon_decide`）与设置页直接卸载（`dsp.addon_remo
 每个效果都会声明自己支持的输出路由与采样率。例如依赖 4x 升频到 `176.4 / 192 kHz` 的效果无法在固定 `44.1 kHz` 的 AirPlay 或蓝牙 A2DP 链路下运行，切到无线路由时 `musicosd` 会将其旁路并提示「仅耳机接口可用」。
 
 ### 能否使用索尼原厂音效？
-musicOS 公开构建**不包含**任何索尼私有音效（如 DSEE、黑胶唱片处理器等）或专有二进制文件，项目也与索尼无关联或背书关系。通用 DSP 插件框架允许独立开发者在项目之外按标准协议自行开发和分发可选插件，而无需将专有代码合入 musicOS。
+musicOS 公开构建**不包含**任何索尼私有音效（如 DSEE HX、黑胶唱片处理器等）或专有二进制文件，项目也与索尼无关联或背书关系。如需使用这两项音效，可自行安装独立的非官方社区插件 **[sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge)**，它会直接调用设备原厂分区中已有的库文件，无需在 musicOS 中打包任何专有代码。详见上文[可选社区插件：DSEE HX 与黑胶唱片处理器](#可选社区插件-dsee-hx-与黑胶唱片处理器)。

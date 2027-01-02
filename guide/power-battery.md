@@ -9,8 +9,8 @@
 
 <div class="shot-row">
   <figure>
-    <img src="/images/settings-power.png" alt="Power Management settings page" />
-    <figcaption><code>Settings → Power Management</code>: idle shutdown, low-battery threshold, and experimental auto-suspend.</figcaption>
+    <img src="/images/settings-power.png" alt="Power settings page" />
+    <figcaption><code>Settings → Power</code>: auto shutdown, low-battery threshold, experimental auto-suspend, and battery percentage toggle.</figcaption>
   </figure>
   <figure>
     <img src="/images/power-dialog.png" alt="Power Off and Reboot dialog" />

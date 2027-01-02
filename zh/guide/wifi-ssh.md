@@ -11,7 +11,7 @@ NW-ZX300A 与 NW-WM1A 均已启用机内 **2.4 GHz 802.11 b/g/n** Wi-Fi，为省
 
 <div class="shot-row">
   <figure>
-    <img src="/images/settings-wifi.png" alt="Wi-Fi 设置页面" />
+    <img src="/images/settings-wifi-zh.png" alt="Wi-Fi 设置页面" />
     <figcaption><code>设置 → Wi-Fi</code>：2.4 GHz 开关与「休眠时保持 Wi-Fi」选项。</figcaption>
   </figure>
 </div>

@@ -11,7 +11,7 @@ musicOS 内置纯 C **AirPlay 2 发射端**（`musicos-airplayd`），可通过 
 
 <div class="shot-row">
   <figure>
-    <img src="/images/settings-airplay.png" alt="AirPlay 设置页面" />
+    <img src="/images/settings-airplay-zh.png" alt="AirPlay 设置页面" />
     <figcaption><code>设置 → AirPlay</code>：按需启停 AirPlay 2 发射服务。</figcaption>
   </figure>
 </div>

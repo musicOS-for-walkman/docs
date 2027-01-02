@@ -15,11 +15,11 @@ Supported formats: **FLAC, ALAC, AAC-LC, MP3, WAV, OGG, Opus**.
 
 ## Home Screen, Queue & Hardware EQ
 
-The default `musicos-shell` home screen pairs a top Now Playing card with a six-tile launcher (`Playlists`, `Library`, `Files`, `Bluetooth`, `Equalizer`, `Settings`).
+The default `musicos-shell` home screen pairs a top Now Playing card with a customizable tile grid (`Playlists`, `Library`, `Files`, `Bluetooth`, `Visualizer`, `Settings`, and more tiles such as `Sound`, `USB DAC`, `USB Storage`, and `API & MCP`).
 
 - **Swipe / pull**: drag the Now Playing area to expand artwork or collapse it into a mini bar.
 - **Volume & outputs**: tap the status-bar volume or press the side volume keys to open the volume overlay (`0..120` hardware DAC steps). Plugging in **4.4 mm BTL** or **3.5 mm SE** switches output automatically; unplugging pauses local playback.
-- **Hardware 5-band PEQ**: open `Equalizer` from the home grid to toggle between Simple and Parametric views, save named per-headphone profiles, and apply changes directly to the CXD3778GF tone RAM.
+- **Hardware 5-band PEQ**: open `Sound → Equalizer` to adjust the 5 parametric bands and preamp with a live response curve, save named per-headphone profiles, and apply changes directly to the CXD3778GF tone RAM.
 
 <div class="shot-row">
   <figure>
@@ -28,11 +28,11 @@ The default `musicos-shell` home screen pairs a top Now Playing card with a six-
   </figure>
   <figure>
     <img src="/images/now-playing.png" alt="Now Playing queue" />
-    <figcaption>Current playback queue with track position and active highlight.</figcaption>
+    <figcaption>Current playback queue with album thumbnails and active highlight.</figcaption>
   </figure>
   <figure>
     <img src="/images/eq-pro.png" alt="Hardware 5-band PEQ view" />
-    <figcaption>Parametric 5-band hardware EQ with live response curve and automatic preamp trim.</figcaption>
+    <figcaption>Parametric 5-band hardware EQ with live response curve, band sliders, and headphone profiles.</figcaption>
   </figure>
 </div>
 

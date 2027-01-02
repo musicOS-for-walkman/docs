@@ -136,6 +136,23 @@ Both drop-in confirmation (`dsp.addon_decide`) and in-page removal (`dsp.addon_r
 
 ---
 
+## Optional Community Add-on: DSEE HX & Vinyl Processor
+
+musicOS itself ships **no** Sony proprietary software or audio libraries. If you want to use **DSEE HX** or **Vinyl Processor** on your Walkman, the separate unofficial community add-on **[sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge)** wraps Sony's original DSP library that is already present on your player's stock partition and exposes it to musicOS through the standard external DSP provider protocol.
+
+> **Disclaimer**: `sony-dsp-bridge` is an unofficial community project and is **not** made by, affiliated with, or endorsed by Sony. It contains no Sony binaries or tuning data and only works when the stock library is already on your player.
+
+| Effect | Supported Input & Route | Output Rate | Modes |
+|---|---|---|---|
+| **DSEE HX** | `44.1 / 48 kHz`, wired headphone jacks (`3.5 mm / 4.4 mm`) | `176.4 / 192 kHz` (4x upsampling) | `Standard`, `Female Vocal`, `Male Vocal`, `Percussion`, `Strings` |
+| **Vinyl Processor** | `44.1 – 192 kHz`, wired headphone jacks (`3.5 mm / 4.4 mm`) | Same rate (`1x`) | `Standard`, `Arm Resonance`, `Turntable`, `Surface Noise` |
+
+- **Verified stock library builds**: `sony-dsp-bridge` only loads whitelisted stock firmware library builds (currently **NW-ZX300A 2.02** and **NW-WM1A / WM1Z 3.02**). On untested builds, the effects are reported as unavailable and playback passes through unchanged.
+- **Installation**: build `dsp-stock-dsp.tar.gz` following the instructions in [musicOS-for-walkman/sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge), copy it to `musicOS/addons/` on internal storage, confirm the on-device prompt, and select **Stock DSP Bridge (unofficial)** under `Settings → Sound → Sound Effects / DSP`.
+- **Isolation & removal**: it runs as a regular unprivileged DSP provider process with automatic fallback on crash or timeout, and can be removed either via **Uninstall Add-on** in Settings or by dropping `musicOS/addons/dsp-stock-dsp.remove`.
+
+---
+
 ## Process Isolation & Fault Recovery
 
 - **Isolated, unprivileged processes**: Every DSP provider runs as a separate process under the unprivileged user **`musicos-dsp` (UID/GID `3021`)** with **zero supplementary groups** (no `AF_INET` network access, no `/dev/snd/*` ALSA access, no `/run/musicos/core.sock` access), `RLIMIT_NOFILE = 64`, sanitized environment variables, and registry checks rejecting symlinks or world-writable executables. These Linux permission boundaries reduce blast radius, but they are **not** a complete kernel security sandbox (stock Linux 3.10.26 lacks modern seccomp/namespace sandboxing).
@@ -178,4 +195,4 @@ Yes, to a degree proportional to the effect's CPU cost and output sample rate. L
 Each effect declares the routes and sample rates it supports. For example, an effect that relies on 4x upsampling to `176.4 / 192 kHz` cannot run on AirPlay (`44.1 kHz` fixed) or Bluetooth A2DP, so `musicosd` bypasses it on wireless routes and shows **Headphone jacks only**.
 
 ### Can I use Sony's original sound effects?
-Public musicOS builds do **not** include Sony proprietary sound effects (such as DSEE or Vinyl Processor) or proprietary binaries, and musicOS is not affiliated with or endorsed by Sony. The generic DSP provider interface is designed so independent developers can build and distribute optional external providers separately if they choose to, without bundling proprietary code into musicOS.
+Public musicOS builds do **not** include Sony proprietary sound effects (such as DSEE HX or Vinyl Processor) or proprietary binaries, and musicOS is not affiliated with or endorsed by Sony. However, you can install the separate unofficial community add-on **[sony-dsp-bridge](https://github.com/musicOS-for-walkman/sony-dsp-bridge)**, which runs DSEE HX and Vinyl Processor by calling the stock library already on your player without bundling any proprietary code into musicOS. See [Optional Community Add-on: DSEE HX & Vinyl Processor](#optional-community-add-on-dsee-hx-vinyl-processor) above.

@@ -34,8 +34,8 @@ Instead of fighting Sony's proprietary stack forever, I kept Sony's stock Linux 
     <figcaption>Default touch UI</figcaption>
   </figure>
   <figure>
-    <img src="/images/classic-main.png" alt="Hot-swappable Classic Click Wheel UI" />
-    <figcaption>Classic Click Wheel UI</figcaption>
+    <img src="/images/library-tracks.png" alt="Tracks library grouped by album" />
+    <figcaption>Library grouped by album</figcaption>
   </figure>
   <figure>
     <img src="/images/eq-pro.png" alt="Hardware 5-band parametric EQ" />

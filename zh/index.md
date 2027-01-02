@@ -30,19 +30,19 @@ musicOS 目前处于持续迭代阶段，仍可能存在 bug 与未完善细节�
 
 <div class="gallery-grid">
   <figure>
-    <img src="/images/home-compact.png" alt="musicOS 默认触屏主页" />
+    <img src="/images/home-compact-zh.png" alt="musicOS 默认触屏主页" />
     <figcaption>默认触屏界面</figcaption>
   </figure>
   <figure>
-    <img src="/images/classic-main.png" alt="可热切换的 Classic 转盘界面" />
-    <figcaption>Classic 转盘前端</figcaption>
+    <img src="/images/library-tracks-zh.png" alt="按专辑分组的曲目列表" />
+    <figcaption>按专辑分组的曲库</figcaption>
   </figure>
   <figure>
-    <img src="/images/eq-pro.png" alt="硬件 5 段参数均衡器" />
+    <img src="/images/eq-pro-zh.png" alt="硬件 5 段参数均衡器" />
     <figcaption>硬件 5 段参数 EQ</figcaption>
   </figure>
   <figure>
-    <img src="/images/usbdac-streaming.png" alt="低延迟 USB DAC 与实时波形" />
+    <img src="/images/usbdac-streaming-zh.png" alt="低延迟 USB DAC 与实时波形" />
     <figcaption>USB DAC 与实时波形</figcaption>
   </figure>
 </div>
